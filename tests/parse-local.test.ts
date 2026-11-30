@@ -4,10 +4,10 @@ import { extractResume, mergeResumes } from "@/lib/parse-resume-local";
 
 const read = (text: string) => tidyResume(extractResume(text));
 
-const DESIGNER = `MAYA IYER
+const DESIGNER = `TARA VANCE
 Senior Product Designer
-Bengaluru, India | maya@example.com | +91 98765 43210
-linkedin.com/in/mayaiyer | mayaiyer.design
+Bengaluru, India | tara@example.com | +91 98765 43210
+linkedin.com/in/taravance | taravance.design
 
 SUMMARY
 Product designer with eight years in health and finance. I turn complicated workflows into screens people can trust.
@@ -24,7 +24,7 @@ Fintrust Bank | Mumbai | 2017 – 2020
 
 EDUCATION
 Bachelor of Design, Interaction Design
-National Institute of Design, 2013 – 2017
+Coastline School of Design, 2013 – 2017
 
 SKILLS
 Figma, Prototyping, User research, Design systems, Accessibility
@@ -65,14 +65,14 @@ describe("rule-based resume reader", () => {
   it("reads a classic resume", () => {
     const r = read(DESIGNER);
     expect(ResumeSchema.safeParse(r).success).toBe(true);
-    expect(r.name).toBe("Maya Iyer");
-    expect(r.email).toBe("maya@example.com");
+    expect(r.name).toBe("Tara Vance");
+    expect(r.email).toBe("tara@example.com");
     expect(r.location).toBe("Bengaluru, India");
     expect(r.headline).toBe("Senior Product Designer");
     expect(r.bio).toMatch(/^Product designer with eight years/);
-    expect(r.links.map(l => l.label)).toEqual(["LinkedIn", "mayaiyer.design"]);
+    expect(r.links.map(l => l.label)).toEqual(["LinkedIn", "taravance.design"]);
     expect(r.skills).toEqual(["Figma", "Prototyping", "User research", "Design systems", "Accessibility"]);
-    expect(r.education).toEqual([{ school: "National Institute of Design", degree: "Bachelor of Design, Interaction Design", period: "2013–2017" }]);
+    expect(r.education).toEqual([{ school: "Coastline School of Design", degree: "Bachelor of Design, Interaction Design", period: "2013–2017" }]);
     expect(r.projects).toHaveLength(2);
     expect(r.projects[0]).toMatchObject({
       title: "Senior Product Designer",
@@ -123,10 +123,10 @@ describe("rule-based resume reader", () => {
 describe("merging AI and rules", () => {
   it("keeps the AI's writing and fills its gaps from the rules", () => {
     const rules = read(DESIGNER);
-    const ai = { ...rules, headline: "Designing calm software for busy teams.", email: "maya@exarnple.com", education: [], links: [] };
+    const ai = { ...rules, headline: "Designing calm software for busy teams.", email: "tara@exarnple.com", education: [], links: [] };
     const merged = mergeResumes(ai, rules);
     expect(merged.headline).toBe("Designing calm software for busy teams.");
-    expect(merged.email).toBe("maya@example.com"); // copied exactly by the rules
+    expect(merged.email).toBe("tara@example.com"); // copied exactly by the rules
     expect(merged.education).toEqual(rules.education);
     expect(merged.links).toEqual(rules.links);
   });
@@ -150,7 +150,7 @@ describe("hybrid reading", () => {
     const { readResume } = await import("@/lib/parse-resume");
     const { data, source } = await readResume(file, "txt");
     expect(source).toBe("rules");
-    expect(data.name).toBe("Maya Iyer");
+    expect(data.name).toBe("Tara Vance");
   });
 
   it("falls back to the rules when the AI fails", async () => {

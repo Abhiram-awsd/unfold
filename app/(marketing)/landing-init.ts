@@ -190,7 +190,7 @@ export function initLanding(root: HTMLElement): () => void {
 
   /* ---------- domain typing ---------- */
   const typed = $('#typed');
-  const DOMAINS = ['maya.unfold.site', 'mayaiyer.com', 'maya.design'];
+  const DOMAINS = ['tara.unfold.site', 'taravance.com', 'tara.design'];
   if (!reduce) {
     let di = 0, ci = DOMAINS[0].length, mode: 'hold' | 'del' | 'type' = 'hold';
     const step = () => {

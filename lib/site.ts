@@ -10,12 +10,12 @@ const isLocal = ROOT_DOMAIN.startsWith("localhost") || ROOT_DOMAIN.startsWith("1
  */
 export const PATH_LINKS = ROOT_DOMAIN.split(":")[0].endsWith(".vercel.app") || process.env.NEXT_PUBLIC_PORTFOLIO_PATHS === "true";
 
-/** Public address of a portfolio, e.g. https://maya.unfold.site (or https://unfold.vercel.app/s/maya) */
+/** Public address of a portfolio, e.g. https://tara.unfold.site (or https://unfold.vercel.app/s/tara) */
 export function portfolioUrl(slug: string): string {
   return `${isLocal ? "http" : "https"}://${portfolioHost(slug)}`;
 }
 
-/** Display form without the protocol, e.g. maya.unfold.site (or unfold.vercel.app/s/maya) */
+/** Display form without the protocol, e.g. tara.unfold.site (or unfold.vercel.app/s/tara) */
 export function portfolioHost(slug: string): string {
   return PATH_LINKS ? `${ROOT_DOMAIN}/s/${slug}` : `${slug}.${ROOT_DOMAIN}`;
 }

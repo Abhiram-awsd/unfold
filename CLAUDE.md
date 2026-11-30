@@ -185,5 +185,5 @@ Not built yet:
 3. **Account deletion**: delete Storage files (resumes + media) + Clerk user; DB rows cascade from `profiles`.
 4. **Email notifications** for new contact messages (e.g. Resend from a database webhook).
 
-Placeholder content to replace before launch: sample person "Maya Iyer" in the landing demo, pricing,
+Placeholder content to replace before launch: sample person "Tara Vance" in the landing demo, pricing,
 footer links (`#start`), and the "Made with Unfold" badge target.

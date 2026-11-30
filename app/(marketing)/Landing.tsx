@@ -81,34 +81,34 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
                           <span className="lbl" style={{ top: "86px" } as CSSProperties}>Experience</span><span className="lbl" style={{ top: "254px" } as CSSProperties}>Skills</span><span className="lbl" style={{ top: "326px" } as CSSProperties}>Contact</span><span className="fold"></span></div>
                         <div className="face site"><div className="glow"></div>
                           <div className="bar"><i></i><i></i><i></i>
-                            <span className="url"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2.5" y="5.5" width="7" height="5" rx="1.2" /><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" /></svg>maya.unfold.site</span>
+                            <span className="url"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2.5" y="5.5" width="7" height="5" rx="1.2" /><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" /></svg>tara.unfold.site</span>
                             <span className="livepill"><b></b>Live · <span id="views">1,284</span> views</span></div></div>
                       </div>
                       <div className="piece avatar" style={{ "--rx": "172px", "--ry": "22px", "--rw": "42px", "--rh": "42px", "--lx": "36px", "--ly": "62px", "--lw": "62px", "--lh": "62px", "--z": "96px", "--lz": "16px", "--d": "0ms" } as CSSProperties}><div className="pf">MI</div></div>
                       <div className="piece name" style={{ "--rx": "222px", "--ry": "22px", "--rw": "206px", "--rh": "44px", "--lx": "112px", "--ly": "58px", "--lw": "320px", "--lh": "76px", "--z": "120px", "--lz": "12px", "--d": "40ms" } as CSSProperties}>
-                        <div className="pf pr"><b>Maya Iyer</b><span>Product Designer · Bengaluru</span></div>
-                        <div className="pf pl"><small><i></i>Maya Iyer · open to work</small><h3>Designing <em>calm</em> software for busy teams.</h3></div></div>
+                        <div className="pf pr"><b>Tara Vance</b><span>Product Designer · Bengaluru</span></div>
+                        <div className="pf pl"><small><i></i>Tara Vance · open to work</small><h3>Designing <em>calm</em> software for busy teams.</h3></div></div>
                       <div className="piece job" style={{ "--rx": "172px", "--ry": "102px", "--rw": "256px", "--rh": "38px", "--lx": "36px", "--ly": "158px", "--lw": "166px", "--lh": "136px", "--z": "60px", "--lz": "22px", "--d": "80ms" } as CSSProperties}>
-                        <div className="pf pr"><div className="t">Senior Designer, Linear Health<span>2022–</span></div><div className="ln" style={{ width: "94%" } as CSSProperties}></div><div className="ln" style={{ width: "70%" } as CSSProperties}></div></div>
-                        <div className="pf pl"><div className="thumb th1"><div className="ui"><span></span><span></span><span></span></div></div><b>Care dashboard</b><small>Linear Health · 2025</small></div></div>
+                        <div className="pf pr"><div className="t">Senior Designer, Halden Health<span>2022–</span></div><div className="ln" style={{ width: "94%" } as CSSProperties}></div><div className="ln" style={{ width: "70%" } as CSSProperties}></div></div>
+                        <div className="pf pl"><div className="thumb th1"><div className="ui"><span></span><span></span><span></span></div></div><b>Care dashboard</b><small>Halden Health · 2025</small></div></div>
                       <div className="piece job" style={{ "--rx": "172px", "--ry": "148px", "--rw": "256px", "--rh": "38px", "--lx": "217px", "--ly": "158px", "--lw": "166px", "--lh": "136px", "--z": "78px", "--lz": "30px", "--d": "120ms" } as CSSProperties}>
-                        <div className="pf pr"><div className="t">Product Designer, Tandem Bank<span>2019–22</span></div><div className="ln" style={{ width: "88%" } as CSSProperties}></div><div className="ln" style={{ width: "62%" } as CSSProperties}></div></div>
-                        <div className="pf pl"><div className="thumb th2"><div className="ui"><span></span><span></span><span></span></div></div><b>Mobile banking</b><small>Tandem · 2022</small></div></div>
+                        <div className="pf pr"><div className="t">Product Designer, Kestrel Bank<span>2019–22</span></div><div className="ln" style={{ width: "88%" } as CSSProperties}></div><div className="ln" style={{ width: "62%" } as CSSProperties}></div></div>
+                        <div className="pf pl"><div className="thumb th2"><div className="ui"><span></span><span></span><span></span></div></div><b>Mobile banking</b><small>Kestrel · 2022</small></div></div>
                       <div className="piece job" style={{ "--rx": "172px", "--ry": "194px", "--rw": "256px", "--rh": "38px", "--lx": "398px", "--ly": "158px", "--lw": "166px", "--lh": "136px", "--z": "44px", "--lz": "22px", "--d": "160ms" } as CSSProperties}>
-                        <div className="pf pr"><div className="t">UI Designer, Studio North<span>2017–19</span></div><div className="ln" style={{ width: "80%" } as CSSProperties}></div><div className="ln" style={{ width: "52%" } as CSSProperties}></div></div>
+                        <div className="pf pr"><div className="t">UI Designer, Studio Fennel<span>2017–19</span></div><div className="ln" style={{ width: "80%" } as CSSProperties}></div><div className="ln" style={{ width: "52%" } as CSSProperties}></div></div>
                         <div className="pf pl"><div className="thumb th3"><div className="ui"><span></span><span></span><span></span></div></div><b>Design tokens</b><small>Open source · 2019</small></div></div>
                       <div className="piece skills" style={{ "--rx": "172px", "--ry": "268px", "--rw": "256px", "--rh": "46px", "--lx": "36px", "--ly": "312px", "--lw": "400px", "--lh": "30px", "--z": "140px", "--lz": "10px", "--d": "200ms" } as CSSProperties}>
                         <div className="pf pr"><span className="chip">Figma</span><span className="chip">Prototyping</span><span className="chip">User research</span><span className="chip">Design systems</span><span className="chip">Motion</span><span className="chip">SQL</span></div>
                         <div className="pf pl"><span className="chip">Figma</span><span className="chip">Prototyping</span><span className="chip">User research</span><span className="chip">Design systems</span><span className="chip">Motion</span></div></div>
                       <div className="piece contact" id="contact" style={{ "--rx": "172px", "--ry": "340px", "--rw": "256px", "--rh": "34px", "--lx": "450px", "--ly": "72px", "--lw": "114px", "--lh": "36px", "--z": "170px", "--lz": "18px", "--d": "240ms" } as CSSProperties}>
-                        <div className="pf pr">maya@iyer.design<br />linkedin.com/in/mayaiyer</div>
-                        <div className="pf pl">Hire Maya <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" /></svg></div></div>
+                        <div className="pf pr">tara@vance.design<br />linkedin.com/in/taravance</div>
+                        <div className="pf pl">Hire Tara <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" /></svg></div></div>
                       <div className="fbadge" id="bParse" style={{ "--bx": "420px", "--by": "30px", "--bz": "210px" } as CSSProperties}>
                         <span className="ic"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 2.5h5.5L11 5v6.5H3z" /><path d="M5 7h4M5 9.5h3" /></svg></span>
                         <span><b>Reading your resume</b><small>3 roles · 6 skills · 1 photo</small></span></div>
                       <div className="fbadge" id="bPub" style={{ "--bx": "430px", "--by": "322px", "--bz": "90px" } as CSSProperties}>
                         <span className="ic"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7.5 5.8 10 11 4" /></svg></span>
-                        <span><b>Published in 2m 41s</b><small>maya.unfold.site</small></span></div>
+                        <span><b>Published in 2m 41s</b><small>tara.unfold.site</small></span></div>
                       <div className="fbadge" id="bViews" style={{ "--bx": "470px", "--by": "-34px", "--bz": "110px" } as CSSProperties}>
                         <span><b id="weekViews">+128 visitors</b><small>this week</small></span>
                         <svg className="spark" viewBox="0 0 54 20" fill="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e6e6ea" stopOpacity=".35" /><stop offset="1" stopColor="#e6e6ea" stopOpacity="0" /></linearGradient></defs>
@@ -150,7 +150,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
                 <div className="how-n"><b>1</b>Upload</div>
                 <h3>Drop in your resume</h3>
                 <p>PDF, Word or a LinkedIn export. Unfold reads roles, dates, skills and links in a few seconds.</p>
-                <div className="how-vis"><div className="drop"><span className="file"><i>PDF</i>maya-iyer-resume.pdf</span>drop here</div></div>
+                <div className="how-vis"><div className="drop"><span className="file"><i>PDF</i>tara-vance-resume.pdf</span>drop here</div></div>
               </article>
               <article className="card reveal" style={{ "--rd": "70ms" } as CSSProperties}>
                 <div className="how-n"><b>2</b>Review</div>
@@ -166,7 +166,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
                 <div className="how-n"><b>3</b>Publish</div>
                 <h3>Share one link</h3>
                 <p>Your site goes live on a free address, or on a domain you own.</p>
-                <div className="how-vis"><div className="publish"><span className="url-big"><b></b>maya.unfold.site</span><small>live · updates when you do</small></div></div>
+                <div className="how-vis"><div className="publish"><span className="url-big"><b></b>tara.unfold.site</span><small>live · updates when you do</small></div></div>
               </article>
             </div>
           </section>
@@ -182,7 +182,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
               <div className="ba-layer ba-site">
                 <span className="ba-tag">Portfolio</span>
                 <div className="mini">
-                  <div className="mini-bar"><i></i><i></i><i></i><span>maya.unfold.site</span></div>
+                  <div className="mini-bar"><i></i><i></i><i></i><span>tara.unfold.site</span></div>
                   <div className="mini-body">
                     <div className="mini-grid">
                       <div style={{ background: "radial-gradient(80% 90% at 25% 20%,#7a7a82,#202024 75%)" } as CSSProperties}></div>
@@ -190,20 +190,20 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
                       <div style={{ background: "repeating-linear-gradient(135deg,#202024 0 8px,#2a2a2f 8px 16px)" } as CSSProperties}></div>
                       <div style={{ background: "radial-gradient(70% 80% at 70% 80%,#6a6a72,#1f1f23 70%)" } as CSSProperties}></div>
                     </div>
-                    <div><div className="eb">Maya Iyer · Product Designer</div><h4>Designing <em>calm</em> software for busy teams.</h4>
-                      <p>Eight years designing health and finance products. Currently leading the care dashboard at Linear Health.</p><span className="mini-btn">Hire Maya</span></div>
+                    <div><div className="eb">Tara Vance · Product Designer</div><h4>Designing <em>calm</em> software for busy teams.</h4>
+                      <p>Eight years designing health and finance products. Currently leading the care dashboard at Halden Health.</p><span className="mini-btn">Hire Tara</span></div>
                   </div>
                 </div>
               </div>
               <div className="ba-layer ba-resume" id="baTop">
                 <span className="ba-tag">Resume</span>
                 <div className="sheet">
-                  <b>Maya Iyer</b><small>Product Designer · Bengaluru · maya@iyer.design</small>
+                  <b>Tara Vance</b><small>Product Designer · Bengaluru · tara@vance.design</small>
                   <hr />
                   <div className="h">Experience</div>
-                  <div className="row">Senior Designer, Linear Health</div><div className="ln" style={{ width: "92%" } as CSSProperties}></div><div className="ln" style={{ width: "70%" } as CSSProperties}></div>
-                  <div className="row">Product Designer, Tandem Bank</div><div className="ln" style={{ width: "86%" } as CSSProperties}></div><div className="ln" style={{ width: "58%" } as CSSProperties}></div>
-                  <div className="row">UI Designer, Studio North</div><div className="ln" style={{ width: "78%" } as CSSProperties}></div>
+                  <div className="row">Senior Designer, Halden Health</div><div className="ln" style={{ width: "92%" } as CSSProperties}></div><div className="ln" style={{ width: "70%" } as CSSProperties}></div>
+                  <div className="row">Product Designer, Kestrel Bank</div><div className="ln" style={{ width: "86%" } as CSSProperties}></div><div className="ln" style={{ width: "58%" } as CSSProperties}></div>
+                  <div className="row">UI Designer, Studio Fennel</div><div className="ln" style={{ width: "78%" } as CSSProperties}></div>
                   <hr />
                   <div className="h">Skills</div><div className="ln" style={{ width: "84%" } as CSSProperties}></div><div className="ln" style={{ width: "60%" } as CSSProperties}></div>
                 </div>
@@ -237,7 +237,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
               <article className="card feat feat-spot w2 wide-sm reveal">
                 <h3>Your own domain</h3>
                 <p>Start on unfold.site, then connect a domain you own. HTTPS is set up for you.</p>
-                <div className="fvis domain"><svg className="lock" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2.5" y="5.5" width="7" height="5" rx="1.2" /><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" /></svg><span className="typed" id="typed">maya.unfold.site</span><span className="caret"></span></div>
+                <div className="fvis domain"><svg className="lock" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2.5" y="5.5" width="7" height="5" rx="1.2" /><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" /></svg><span className="typed" id="typed">tara.unfold.site</span><span className="caret"></span></div>
               </article>
               <article className="card feat feat-spot w4 wide-sm reveal" style={{ "--rd": "60ms" } as CSSProperties}>
                 <h3>See who&apos;s looking</h3>
@@ -282,9 +282,9 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
                 <button className="theme-btn" type="button" aria-pressed="false" data-t="t-studio"><b>Creative</b><span>Big type and bold colour for people who like to be seen.</span></button>
               </div>
               <div className="preview reveal">
-                <div className="pv-bar"><i></i><i></i><i></i><span>maya.unfold.site</span></div>
+                <div className="pv-bar"><i></i><i></i><i></i><span>tara.unfold.site</span></div>
                 <div className="pv t-graphite" id="pv">
-                  <div className="pv-top"><span className="pv-logo">Maya Iyer</span><span className="pv-nav"><span>Work</span><span>About</span><span>Contact</span></span></div>
+                  <div className="pv-top"><span className="pv-logo">Tara Vance</span><span className="pv-nav"><span>Work</span><span>About</span><span>Contact</span></span></div>
                   <div className="pv-hero"><small>Product Designer · Bengaluru</small><h3>Designing calm software for busy teams.</h3></div>
                   <div className="pv-works">
                     <div><div></div><span>Care dashboard</span></div>

@@ -7,8 +7,8 @@ const isProtectedRoute = createRouteMatcher(["/dashboard(.*)", "/editor(.*)", "/
 
 /**
  * Works out which portfolio a request is for from its Host header.
- *  - maya.unfold.site  → "maya"            (a slug)
- *  - mayaiyer.com      → "mayaiyer.com"    (a custom domain; slugs never contain dots)
+ *  - tara.unfold.site  → "tara"            (a slug)
+ *  - taravance.com      → "taravance.com"    (a custom domain; slugs never contain dots)
  *  - unfold.site, www.unfold.site, localhost, IPs and *.vercel.app → null (the app itself)
  */
 function portfolioKey(req: NextRequest): string | null {

@@ -92,7 +92,7 @@ export function repoMeta(pr: Project): string {
   return [stars, pr.language].filter(Boolean).join(" · ");
 }
 
-/** A readable label for a project link: the site's host, e.g. "github.com/maya/unfold". */
+/** A readable label for a project link: the site's host, e.g. "github.com/tara/unfold". */
 export function linkHost(url: string): string {
   try {
     const u = new URL(url);

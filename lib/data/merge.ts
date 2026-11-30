@@ -43,7 +43,7 @@ export function newProjects(parsed: ResumeData, existingTitles: string[]) {
   return parsed.projects.filter(p => !known.has(p.title.trim().toLowerCase()));
 }
 
-/** Candidate web addresses for a name: "maya-iyer", then "maya-iyer-4821"… */
+/** Candidate web addresses for a name: "tara-vance", then "tara-vance-4821"… */
 export function slugCandidates(name: string, attempts = 6): string[] {
   const base = slugify(name) || "portfolio";
   const out: string[] = [];

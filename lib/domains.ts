@@ -1,6 +1,6 @@
 import { ROOT_DOMAIN } from "@/lib/site";
 
-/** A bare lowercase hostname ("www.maya.dev"), or null if the input isn't one we can serve. */
+/** A bare lowercase hostname ("www.tara.dev"), or null if the input isn't one we can serve. */
 export function cleanDomain(raw: string): string | null {
   const host = raw.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "").replace(/\.$/, "");
   if (host.length > 253 || !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(host)) return null;

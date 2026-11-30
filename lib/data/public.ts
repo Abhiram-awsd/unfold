@@ -58,7 +58,7 @@ export function cleanPublic(raw: Record<string, unknown>): PublicPortfolio {
   };
 }
 
-/** File name for a resume download, e.g. "Maya-Iyer-Resume.pdf". */
+/** File name for a resume download, e.g. "Tara-Vance-Resume.pdf". */
 export function downloadName(name: string, ext: string): string {
   const base = name.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 60) || "Resume";
   return base === "Resume" ? `Resume.${ext}` : `${base}-Resume.${ext}`;

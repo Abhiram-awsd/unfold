@@ -86,8 +86,8 @@ npm run dev
 | --- | --- |
 | Landing page | http://localhost:3000 |
 | Dashboard | http://localhost:3000/dashboard |
-| A published portfolio | http://maya.localhost:3000 (the slug is shown in the dashboard) |
-| The same portfolio, without subdomains | http://localhost:3000/s/maya |
+| A published portfolio | http://tara.localhost:3000 (the slug is shown in the dashboard) |
+| The same portfolio, without subdomains | http://localhost:3000/s/tara |
 
 ## How it fits together
 

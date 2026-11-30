@@ -29,8 +29,8 @@ describe("theme", () => {
 
 describe("analytics", () => {
   it("names traffic sources without keeping URLs", () => {
-    expect(sourceOf("https://www.linkedin.com/feed/?x=1", "", "maya.unfold.site")).toBe("linkedin.com");
-    expect(sourceOf("https://maya.unfold.site/", "", "maya.unfold.site")).toBeNull();
+    expect(sourceOf("https://www.linkedin.com/feed/?x=1", "", "tara.unfold.site")).toBe("linkedin.com");
+    expect(sourceOf("https://tara.unfold.site/", "", "tara.unfold.site")).toBeNull();
     expect(sourceOf("", "LinkedIn<script>", null)).toBe("utm:linkedinscript");
     expect(sourceOf("not a url", "", null)).toBeNull();
     expect(sourceLabel("utm:linkedin")).toBe("LinkedIn (campaign link)");
@@ -71,7 +71,7 @@ describe("public data", () => {
     expect(p.skills).toEqual([]);
   });
   it("names resume downloads", () => {
-    expect(downloadName("Maya Iyer", "pdf")).toBe("Maya-Iyer-Resume.pdf");
+    expect(downloadName("Tara Vance", "pdf")).toBe("Tara-Vance-Resume.pdf");
     expect(downloadName("  ", "pdf")).toBe("Resume.pdf");
     expect(downloadName("../../etc", "pdf")).toBe("etc-Resume.pdf");
   });
@@ -79,8 +79,8 @@ describe("public data", () => {
 
 describe("domains", () => {
   it("accepts real hostnames only", () => {
-    expect(cleanDomain("https://WWW.Maya.dev/path")).toBe("www.maya.dev");
-    expect(cleanDomain("maya.dev.")).toBe("maya.dev");
+    expect(cleanDomain("https://WWW.Tara.dev/path")).toBe("www.tara.dev");
+    expect(cleanDomain("tara.dev.")).toBe("tara.dev");
     expect(cleanDomain("localhost")).toBeNull();
     expect(cleanDomain("foo.localhost")).toBeNull();
     expect(cleanDomain("my-app.vercel.app")).toBeNull();
@@ -88,8 +88,8 @@ describe("domains", () => {
     expect(cleanDomain("-bad.com")).toBeNull();
   });
   it("gives the right DNS record", () => {
-    expect(dnsRecord("maya.dev").type).toBe("A");
-    expect(dnsRecord("www.maya.dev")).toMatchObject({ type: "CNAME", name: "www" });
+    expect(dnsRecord("tara.dev").type).toBe("A");
+    expect(dnsRecord("www.tara.dev")).toMatchObject({ type: "CNAME", name: "www" });
   });
 });
 

@@ -30,7 +30,7 @@ export function isTemplateId(value: string): value is TemplateId {
 /** Example content for template previews. Clearly a sample person, never a real user. */
 export const SAMPLE_PORTFOLIO: PublicPortfolio = {
   id: SAMPLE_ID,
-  slug: "maya",
+  slug: "tara",
   theme: "minimal",
   show_badge: true,
   ...SAMPLE_RESUME,
