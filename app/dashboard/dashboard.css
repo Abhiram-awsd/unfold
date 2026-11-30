@@ -306,6 +306,9 @@
 .db-gh-find .db-affix{flex:1;min-width:220px}
 .db-affix-pre{padding-left:13px;font:500 13px var(--font-mono);color:var(--dim);white-space:nowrap}
 .db .db-gh-find .db-affix input{padding-left:2px}
+/* Web address as a path (unfold.vercel.app/s/<slug>): the prefix sits flush against the input. */
+.db-affix > .db-affix-path{padding-right:0;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.db .db-affix .db-affix-path + input{padding-left:1px}
 .db-repos{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:360px;overflow:auto;padding-right:2px}
 .db-repo-row{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;
   box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow 160ms ease,background-color 160ms ease}

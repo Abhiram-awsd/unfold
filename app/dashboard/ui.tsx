@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { educationLines, linkLines } from "@/lib/links";
+import { PATH_LINKS } from "@/lib/site";
 import type { Portfolio, Project } from "@/lib/supabase/types";
 import { TEMPLATES, type TemplateId } from "@/lib/templates";
 import { deleteProject, moveProject, saveDetails, saveProject, type ActionState } from "./actions";
@@ -303,8 +304,9 @@ export function DetailsForm({ portfolio, rootDomain }: { portfolio: Portfolio; r
 
       <label className="db-field"><span>Web address</span>
         <span className="db-affix">
+          {PATH_LINKS && <span className="db-affix-pre db-affix-path">{rootDomain}/s/</span>}
           <input id="f-slug" name="slug" defaultValue={portfolio.slug} required minLength={3} maxLength={40} pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" spellCheck={false} autoCapitalize="none" />
-          <span>.{rootDomain}</span>
+          {!PATH_LINKS && <span>.{rootDomain}</span>}
         </span>
       </label>
 
