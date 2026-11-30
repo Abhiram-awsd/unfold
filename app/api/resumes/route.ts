@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { currentUserId, store } from "@/lib/data";
 import { DEMO } from "@/lib/demo";
-import { ACCEPTED_TYPES, hasAiKey, MAX_RESUME_BYTES, parseResume, ResumeParseError, type ResumeData, type ResumeExt } from "@/lib/parse-resume";
-import { SAMPLE_RESUME } from "@/lib/sample-resume";
+import { ACCEPTED_TYPES, MAX_RESUME_BYTES, readResume, ResumeParseError, type ParseSource, type ResumeData, type ResumeExt } from "@/lib/parse-resume";
 
 export const runtime = "nodejs";
 export const maxDuration = 60; // parsing a long PDF can take a while
@@ -61,24 +60,19 @@ export async function POST(req: Request) {
   const resumeExt = ext as ResumeExt;
   const buffer = Buffer.from(await file.arrayBuffer());
 
+  // Works without an AI key (rule-based reading); with one, the AI writes on top. See lib/parse-resume.ts.
   let parsed: ResumeData;
-  let sample = false;
-  if (DEMO && !hasAiKey()) {
-    // Demo mode without an AI key: use the sample resume so the flow can still be designed.
-    parsed = SAMPLE_RESUME;
-    sample = true;
-  } else {
-    try {
-      parsed = await parseResume(buffer, resumeExt);
-    } catch (err) {
-      if (err instanceof ResumeParseError) return fail(err.message, 422);
-      return fail("We couldn’t read that resume right now. Try again in a minute.", 502, err);
-    }
+  let source: ParseSource;
+  try {
+    ({ data: parsed, source } = await readResume(buffer, resumeExt));
+  } catch (err) {
+    if (err instanceof ResumeParseError) return fail(err.message, 422);
+    return fail("We couldn’t read that resume right now. Try again in a minute.", 502, err);
   }
 
   const res = await store.importResume(userId, { file: buffer, ext: resumeExt, fileName: file.name, parsed });
   if (!res.ok) return fail(res.error.message, 500, res.error.cause);
 
   revalidatePath("/dashboard");
-  return NextResponse.json({ ok: true, added: res.value.added, sample });
+  return NextResponse.json({ ok: true, added: res.value.added, source });
 }

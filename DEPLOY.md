@@ -7,7 +7,7 @@ Work through this top to bottom. Each step says how to check it worked.
 - [ ] Clerk: create a **production** instance for your domain (development keys show a banner and have low limits).
 - [ ] Supabase: Authentication → Sign In / Up → Third-party auth → add **Clerk** with your Clerk domain. In Clerk, enable the Supabase integration. Without this every upload fails with "We couldn't set up your account".
 - [ ] Run migrations `0001` to `0006` in order in the Supabase SQL editor.
-- [ ] AI key: `GEMINI_API_KEY`. The free tier works; Google may use free-tier content to improve its models, which the privacy page already tells users.
+- [ ] AI key (optional): resumes are read for free without one. `GEMINI_API_KEY` adds AI-written text and reads scanned PDFs. The free tier works; Google may use free-tier content to improve its models, which the privacy page already tells users.
 
 ## 2. Domain
 - [ ] Buy the domain and add it to the Vercel project, plus the wildcard `*.yourdomain` (portfolios live at `name.yourdomain`). Wildcards need the domain's nameservers pointed at Vercel.
@@ -15,7 +15,7 @@ Work through this top to bottom. Each step says how to check it worked.
 - [ ] Clerk → Domains: add the same domain. Check sign-in works on it.
 
 ## 3. Environment variables on the host
-Required: the Clerk pair, the Supabase URL + publishable key, one AI key, `NEXT_PUBLIC_ROOT_DOMAIN`.
+Required: the Clerk pair, the Supabase URL + publishable key, `NEXT_PUBLIC_ROOT_DOMAIN`. An AI key is optional.
 Must be **absent or false**: `NEXT_PUBLIC_DEMO_MODE` (demo mode has no sign-in and stores data in a local file).
 Optional features, see `.env.example`: `SUPABASE_SECRET_KEY`, `RESEND_API_KEY` + `EMAIL_FROM`, `VERCEL_TOKEN` + `VERCEL_PROJECT_ID`, `ADMIN_USER_IDS`, `GITHUB_TOKEN`, `CONTACT_HASH_SALT`, `NEXT_PUBLIC_CONTACT_EMAIL`, `ERROR_WEBHOOK_URL`.
 

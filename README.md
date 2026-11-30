@@ -55,7 +55,10 @@ cp .env.example .env.local
    - the access rules
    - a private `resumes` storage bucket and a public `media` bucket (photos, project images, résumé downloads)
 
-### 4. AI key (pick one)
+### 4. AI key (optional, pick one)
+
+Resumes are read without any key by a free rule-based reader (`lib/parse-resume-local.ts`). A key adds
+AI-written headlines, bios and case studies, and lets scanned PDFs be read. If the AI fails, the free result is used.
 
 - **Google Gemini (free tier):** create a key in [Google AI Studio](https://aistudio.google.com) and set `GEMINI_API_KEY`.
   - The default model `gemini-flash-latest` reads PDFs directly.
@@ -107,7 +110,8 @@ lib/data/                One data layer: supabase-store.ts (real) and demo-store
 lib/github.ts            Reads a user's public GitHub contribution calendar for the Developer template
 lib/github-repos.ts      Lists public repositories and turns chosen ones into project drafts (README excerpt, stars, language)
 lib/theme.ts             Appearance options: accent colour (kept readable), font pairs, light/dark
-lib/parse-resume.ts      Gemini, OpenRouter or Claude call, validated with a zod schema; never invents facts
+lib/parse-resume.ts      Hybrid reading: free rules first, then optional Gemini, OpenRouter or Claude; never invents facts
+lib/parse-resume-local.ts Free rule-based resume reader (no API, no cost)
 lib/supabase/            Server clients (user client sends the Clerk token) and database types
 supabase/migrations/     Schema, row-level security, storage bucket and policies
 ```

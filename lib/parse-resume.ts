@@ -4,9 +4,12 @@ import mammoth from "mammoth";
 import { extractText } from "unpdf";
 import { z } from "zod";
 import { normalizeUrl } from "@/lib/links";
+import { extractResume, mergeResumes } from "@/lib/parse-resume-local";
 
 /**
- * Resume reading. The provider is picked by which key is set in .env.local:
+ * Resume reading. Works with no key at all: a free rule-based reader (lib/parse-resume-local.ts)
+ * always runs. An AI key, if set, adds written headlines, bios and case studies on top (see readResume).
+ * The AI provider is picked by which key is set in .env.local:
  *  - GEMINI_API_KEY     → Google Gemini (free tier on Flash models, reads PDFs directly)
  *  - OPENROUTER_API_KEY → OpenRouter (default model "openrouter/free"; PDFs are converted to text)
  *  - ANTHROPIC_API_KEY  → Claude (paid, reads PDFs directly, most reliable output)
@@ -115,21 +118,71 @@ export function tidyResume(r: ResumeData): ResumeData {
 
 type Provider = "gemini" | "openrouter" | "anthropic";
 
+/** How a resume was read: rules only (free), AI only (scanned PDF), or AI writing on top of the rules. */
+export type ParseSource = "rules" | "ai" | "ai+rules";
+
+/** The AI gets this long before the rule-based result is used instead (the upload request allows 60 s). */
+const AI_TIMEOUT_MS = 40_000;
+
 /** Reads a resume file and returns structured portfolio content. */
 export async function parseResume(file: Buffer, ext: ResumeExt): Promise<ResumeData> {
-  const p = provider();
-  const parsed =
-    p === "gemini" ? await withGemini(file, ext) : p === "openrouter" ? await withOpenRouter(file, ext) : await withClaude(file, ext);
-  return tidyResume(parsed);
+  return (await readResume(file, ext)).data;
 }
 
-function provider(): Provider {
+/**
+ * Hybrid reading. The rule-based reader (lib/parse-resume-local.ts) always runs first and costs nothing.
+ * With an AI key, the AI writes the headline, bio and case studies and the rules fill anything it left
+ * empty. If the AI fails, is rate limited or takes too long, the rule-based result is used, so an upload
+ * only fails when neither could read the file.
+ */
+export async function readResume(file: Buffer, ext: ResumeExt): Promise<{ data: ResumeData; source: ParseSource }> {
+  let text: string | null = null;
+  let textError: unknown = null;
+  try {
+    text = await fileText(file, ext);
+  } catch (err) {
+    textError = err;
+  }
+  const rules = text ? tidyResume(extractResume(text)) : null;
+  const p = provider();
+
+  if (!p) {
+    if (!rules) throw textError;
+    return { data: rules, source: "rules" };
+  }
+  // A scanned PDF has no text layer, but Gemini and Claude can still read the page images.
+  if (!rules && !(ext === "pdf" && p !== "openrouter")) throw textError;
+
+  try {
+    const run = p === "gemini" ? withGemini(file, ext, text) : p === "openrouter" ? withOpenRouter(file, ext, text) : withClaude(file, ext, text);
+    const ai = tidyResume(await withTimeout(run, AI_TIMEOUT_MS));
+    return rules ? { data: tidyResume(mergeResumes(ai, rules)), source: "ai+rules" } : { data: ai, source: "ai" };
+  } catch (err) {
+    if (rules && (rules.name || rules.projects.length)) {
+      console.warn("[parse-resume] AI reading failed, using the rule-based result", err);
+      return { data: rules, source: "rules" };
+    }
+    throw err;
+  }
+}
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`AI reading took longer than ${ms / 1000} s`)), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+/** The AI provider to use, or null for rules only. AI_PROVIDER=none turns AI off even when a key is set. */
+function provider(): Provider | null {
   const forced = process.env.AI_PROVIDER?.toLowerCase();
+  if (forced === "none" || forced === "rules") return null;
   if (forced === "gemini" || forced === "openrouter" || forced === "anthropic") return forced;
   if (process.env.GEMINI_API_KEY) return "gemini";
   if (process.env.OPENROUTER_API_KEY) return "openrouter";
   if (process.env.ANTHROPIC_API_KEY) return "anthropic";
-  throw new Error("No AI key set. Add GEMINI_API_KEY, OPENROUTER_API_KEY or ANTHROPIC_API_KEY to .env.local.");
+  return null;
 }
 
 /** Plain text from any accepted file. */
@@ -154,14 +207,14 @@ async function fileText(file: Buffer, ext: ResumeExt): Promise<string> {
 
 /* ---------- Google Gemini (generateContent REST API) ---------- */
 
-async function withGemini(file: Buffer, ext: ResumeExt): Promise<ResumeData> {
+async function withGemini(file: Buffer, ext: ResumeExt, text: string | null): Promise<ResumeData> {
   // "gemini-flash-latest" always points at Google's newest Flash model, which has a free tier.
   const model = process.env.GEMINI_MODEL ?? "gemini-flash-latest";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const parts =
     ext === "pdf"
       ? [{ inlineData: { mimeType: "application/pdf", data: file.toString("base64") } }, { text: "Here is my resume. Extract the portfolio content." }]
-      : [{ text: `Here is my resume. Extract the portfolio content.\n\n<resume>\n${await fileText(file, ext)}\n</resume>` }];
+      : [{ text: `Here is my resume. Extract the portfolio content.\n\n<resume>\n${text ?? (await fileText(file, ext))}\n</resume>` }];
 
   // Try with a strict JSON schema first. If this model or key rejects the schema field,
   // fall back to plain JSON mode with the schema in the instructions. One extra retry on malformed output.
@@ -204,8 +257,8 @@ const JSON_SCHEMA: Record<string, unknown> = (() => {
   return schema;
 })();
 
-async function withOpenRouter(file: Buffer, ext: ResumeExt): Promise<ResumeData> {
-  const text = await fileText(file, ext);
+async function withOpenRouter(file: Buffer, ext: ResumeExt, known: string | null): Promise<ResumeData> {
+  const text = known ?? (await fileText(file, ext));
   const model = process.env.OPENROUTER_MODEL ?? "openrouter/free";
   const messages = [
     {
@@ -264,14 +317,14 @@ function anthropic() {
   return anthropicClient;
 }
 
-async function withClaude(file: Buffer, ext: ResumeExt): Promise<ResumeData> {
+async function withClaude(file: Buffer, ext: ResumeExt, text: string | null): Promise<ResumeData> {
   const content: Anthropic.ContentBlockParam[] =
     ext === "pdf"
       ? [
           { type: "document", source: { type: "base64", media_type: "application/pdf", data: file.toString("base64") } },
           { type: "text", text: "Here is my resume. Extract the portfolio content." },
         ]
-      : [{ type: "text", text: `Here is my resume. Extract the portfolio content.\n\n<resume>\n${await fileText(file, ext)}\n</resume>` }];
+      : [{ type: "text", text: `Here is my resume. Extract the portfolio content.\n\n<resume>\n${text ?? (await fileText(file, ext))}\n</resume>` }];
 
   const message = await anthropic().messages.parse({
     model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",

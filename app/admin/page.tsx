@@ -17,7 +17,7 @@ export default async function Admin() {
   if (!isAdmin(await currentUserId())) notFound();
   const res = await store.adminOverview();
   const checks: Array<[string, boolean]> = [
-    ["AI key for reading resumes", hasAiKey()],
+    ["AI key for writing (optional: resumes are read without one)", hasAiKey()],
     ["Service key (domains, admin, notifications)", !!process.env.SUPABASE_SECRET_KEY || process.env.NEXT_PUBLIC_DEMO_MODE === "true"],
     ["Email (RESEND_API_KEY + EMAIL_FROM)", !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM],
     ["Automatic custom domains (VERCEL_TOKEN + VERCEL_PROJECT_ID)", !!process.env.VERCEL_TOKEN && !!process.env.VERCEL_PROJECT_ID],

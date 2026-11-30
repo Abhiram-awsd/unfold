@@ -155,16 +155,14 @@ export function Uploader({ compact = false }: { compact?: boolean }) {
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/resumes", { method: "POST", body });
-      const json = (await res.json().catch(() => ({}))) as { error?: string; added?: number; sample?: boolean };
+      const json = (await res.json().catch(() => ({}))) as { error?: string; added?: number; source?: string };
       if (!res.ok) throw new Error(json.error ?? "Something went wrong. Try again.");
       setStage(STAGES.length);
       if (bar.current) bar.current.style.transform = "scaleX(1)";
+      const added = json.added ? `Added ${json.added} project${json.added === 1 ? "" : "s"}.` : "Your details are up to date.";
       setDoneNote(
-        json.sample
-          ? "Demo mode has no AI key, so we loaded the sample resume."
-          : json.added
-            ? `Added ${json.added} project${json.added === 1 ? "" : "s"}.`
-            : "Your details are up to date.",
+        // Rule-based reading copies the resume's own words: nudge people to polish the writing.
+        json.source === "rules" && json.added ? `${added} The text is taken straight from your resume, so give it a quick read.` : added,
       );
       setPhase("done");
       setTimeout(() => router.refresh(), 900); // let the finished checklist register before the page changes

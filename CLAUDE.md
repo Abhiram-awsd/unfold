@@ -15,7 +15,13 @@ portfolio that gets you hired."
   Server: `auth()`, `currentUser()` from `@clerk/nextjs/server`.
 - **Supabase** (`@supabase/supabase-js` v2) for Postgres + Storage. Clerk is a third-party auth
   provider, so `auth.jwt()->>'sub'` is the Clerk user id (**text**, e.g. `user_2abc…`, not a uuid).
-- **AI for resume parsing** (`lib/parse-resume.ts`), chosen by which key is in `.env.local`:
+- **Resume reading is hybrid** (`readResume()` in `lib/parse-resume.ts`). No AI key is needed:
+  - `lib/parse-resume-local.ts` (`extractResume()`) always runs first: free, rule-based, copies facts as written
+    (sections, contacts, links, dates, roles, bullets) and builds headline/bio from them. Tests: `tests/parse-local.test.ts`.
+  - With a key, the AI writes headline, bio and case studies; `mergeResumes()` fills anything it left empty and prefers
+    the rules' email and links. If the AI fails, is rate limited or takes over 40 s, the rule result is used.
+  - Scanned PDFs (no text layer) need Gemini or Claude. `AI_PROVIDER=none` forces rules only.
+- **AI providers**, chosen by which key is in `.env.local`:
   - The schema includes links and education. `tidyResume()` normalises every result.
   - `GEMINI_API_KEY`: used first if set. Native `generateContent` REST API with `responseJsonSchema`,
     falling back to plain JSON mode. PDFs are sent inline. Model `GEMINI_MODEL`, default `gemini-flash-latest`.
@@ -85,7 +91,8 @@ lib/fields.ts             Fields the on-page editor can change, with limits (sha
 lib/github-repos.ts       GitHub REST: list repos, README excerpt, project drafts (GITHUB_TOKEN optional)
 lib/data/public.ts        cleanPublic() (drops non-http URLs, fills defaults) and previewOf() (owner data → public shape)
 lib/fonts.ts              All next/font faces, exposed as CSS variables on <html>
-lib/parse-resume.ts       ResumeSchema + Gemini / OpenRouter / Claude providers
+lib/parse-resume.ts       ResumeSchema, readResume() (hybrid), Gemini / OpenRouter / Claude providers
+lib/parse-resume-local.ts Free rule-based reader (extractResume) + mergeResumes
 lib/supabase/server.ts    createUserClient() (sends Clerk token, RLS applies), createPublicClient()
 lib/supabase/types.ts     Hand-written Database types; keep in sync with migrations
 lib/site.ts               ROOT_DOMAIN, slug rules, portfolioUrl()
