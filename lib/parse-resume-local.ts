@@ -318,6 +318,7 @@ function toProject(e: Entry, kind: "experience" | "projects"): Project | null {
     if (title === organization) organization = null;
   }
   return {
+    kind: kind === "experience" ? "experience" : "project",
     title: cutChars(title, 60),
     organization: organization ? cutChars(organization, 80) : null,
     period,

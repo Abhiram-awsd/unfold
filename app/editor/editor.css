@@ -1,6 +1,11 @@
 /* On-page editor. Unfold's own dark UI floating over whichever template is shown. Prefix: ed- */
-.ed-canvas{padding-bottom:104px;transition:opacity 160ms ease}
-.ed-canvas[data-refreshing]{opacity:.72}
+.ed-canvas{padding-bottom:104px;transition:filter 240ms var(--ease-out),opacity 240ms var(--ease-out),margin-right 240ms var(--ease-out)}
+/* Template switch in flight: soften the old page so the swap reads as one smooth change, not a stall. */
+.ed-canvas[data-switching]{filter:blur(10px) saturate(.85);opacity:.5;pointer-events:none}
+.ed-switch{position:fixed;inset:0;z-index:999;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 180ms ease}
+.ed-switch[data-on]{opacity:1;transition-delay:120ms} /* quick swaps never flash the label */
+.ed-switch span{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;font:500 13.5px var(--font-display);color:var(--fg);color-scheme:dark;
+  background:rgba(14,14,16,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 50px -16px rgba(0,0,0,.6)}
 
 /* Everything shows its final state while editing: no entrances replaying after each save, no marquee. */
 .ed-canvas *{animation:none!important}
@@ -93,6 +98,26 @@
 .ed-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ed-modes button{align-items:center;padding:10px}
 
+/* ---------- look drawer ---------- */
+.ed-drawer{position:fixed;top:12px;right:12px;bottom:12px;z-index:1001;width:360px;overflow:auto;overscroll-behavior:contain;padding:18px;border-radius:22px;
+  color:var(--fg);color-scheme:dark;font:400 14px/1.45 var(--font-display);
+  background:rgba(17,17,19,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 30px 80px -24px rgba(0,0,0,.8);
+  transition:transform 260ms var(--ease-out),opacity 200ms ease}
+@starting-style{.ed-drawer{transform:translateX(24px);opacity:0}}
+.ed-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.ed-drawer-head h2{margin:0;font:700 20px/1.2 var(--font-display);letter-spacing:-.02em}
+.ed-drawer-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.ed-close{width:36px;padding:0;justify-content:center;flex:none}
+@media (min-width:1000px){
+  .ed[data-look] .ed-canvas{margin-right:384px}
+  .ed[data-look] .ed-bar{left:calc((100% - 384px) / 2)}
+}
+@media (max-width:999px){
+  .ed-drawer{top:auto;left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;max-height:min(62vh,560px)}
+  @starting-style{.ed-drawer{transform:translateY(16px);opacity:0}}
+}
+
 /* ---------- field editor ---------- */
 .ed-pop{position:absolute;z-index:1001;width:min(440px,calc(100vw - 24px));padding:14px;border-radius:18px;color-scheme:dark;color:var(--fg);font:400 14px/1.45 var(--font-display);
   background:#111113;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 30px 80px -20px rgba(0,0,0,.75),0 2px 10px rgba(0,0,0,.3);
@@ -135,8 +160,10 @@
   .ed-keys{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .ed-panel,.ed-pop,.ed-toast{transition:opacity 150ms ease}
-  .ed-canvas{transition:none}
+  .ed-panel,.ed-pop,.ed-toast,.ed-drawer{transition:opacity 150ms ease}
+  @starting-style{.ed-drawer{transform:none}}
+  .ed-canvas{transition:opacity 150ms ease}
+  .ed-canvas[data-switching]{filter:none;opacity:.6}
 }
 
 .ed-tpl.t-atelier{background:#f3efe6}.ed-tpl.t-atelier i{background:#e7e0d2;box-shadow:inset 0 0 0 1px rgba(28,25,21,.2)}.ed-tpl.t-atelier i:first-child{background:#7a2e22}

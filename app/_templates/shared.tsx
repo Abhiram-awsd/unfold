@@ -102,3 +102,22 @@ export function linkHost(url: string): string {
     return url;
   }
 }
+
+export type WorkGroup = { id: "experience" | "projects"; label: string; items: Project[] };
+
+/**
+ * Jobs and projects, each in its own section (empty groups are left out).
+ * `anchor` keeps the template's original section id on the first group so "#work" links still land.
+ */
+export function workGroups(projects: Project[]): WorkGroup[] {
+  const groups: WorkGroup[] = [
+    { id: "experience", label: "Experience", items: projects.filter(x => x.kind === "experience") },
+    { id: "projects", label: "Projects", items: projects.filter(x => x.kind !== "experience") },
+  ];
+  return groups.filter(g => g.items.length > 0);
+}
+
+/** Section id for group `i`: the template's own id for the first, "<id>-projects" style for the rest. */
+export function groupAnchor(base: string, g: WorkGroup, i: number): string {
+  return i === 0 ? base : `${base}-${g.id}`;
+}

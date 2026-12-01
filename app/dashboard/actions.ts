@@ -113,6 +113,7 @@ export async function setPublished(form: FormData): Promise<void> {
 
 const ProjectInput = z.object({
   id: z.string().min(1),
+  kind: z.enum(["experience", "project"]),
   title: text(80).min(1, "Give the project a title"),
   organization: text(80),
   period: text(40),
@@ -125,6 +126,7 @@ const ProjectInput = z.object({
 export async function saveProject(_prev: ActionState, form: FormData): Promise<ActionState> {
   const input = ProjectInput.safeParse({
     id: form.get("id"),
+    kind: form.get("kind") === "experience" ? "experience" : "project",
     title: form.get("title") ?? "",
     organization: form.get("organization") ?? "",
     period: form.get("period") ?? "",

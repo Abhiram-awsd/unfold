@@ -45,6 +45,7 @@ export function cleanPublic(raw: Record<string, unknown>): PublicPortfolio {
     resume_url: safeUrl(raw.resume_url),
     projects: arr(raw.projects).map(pr => ({
       id: str(pr.id),
+      kind: pr.kind === "experience" ? "experience" : "project",
       title: str(pr.title),
       organization: strOrNull(pr.organization),
       period: strOrNull(pr.period),
@@ -89,6 +90,6 @@ export function previewOf(p: Portfolio, projects: Project[]): PublicPortfolio {
     projects: [...projects]
       .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
       .filter(x => x.approved)
-      .map(({ id, title, organization, period, summary, story, image_url, link_url, stars, language }) => ({ id, title, organization, period, summary, story, image_url, link_url, stars, language })),
+      .map(({ id, kind, title, organization, period, summary, story, image_url, link_url, stars, language }) => ({ id, kind, title, organization, period, summary, story, image_url, link_url, stars, language })),
   });
 }

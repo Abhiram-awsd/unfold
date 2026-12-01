@@ -159,6 +159,7 @@ export async function repoDrafts(user: string, names: string[]): Promise<Project
     const excerpt = readmeExcerpt(await getReadme(repo.fullName));
     const from = repo.created.slice(0, 4), to = repo.pushed.slice(0, 4);
     drafts.push({
+      kind: "project",
       title: repo.name.slice(0, 80),
       organization: null,
       period: from && to ? (from === to ? from : `${from}–${to}`) : null,

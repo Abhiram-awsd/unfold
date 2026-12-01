@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
 import { FIELDS, isFieldKey, isProjectField, PORTFOLIO_FIELDS, type FieldKey } from "@/lib/fields";
 import type { Theme } from "@/lib/supabase/types";
 import { TEMPLATES } from "@/lib/templates";
-import { ACCENTS, FONT_PAIRS, HEX, MODES, type FontPair, type Mode } from "@/lib/theme";
+import { ACCENTS, FONT_PAIRS, HEX, MODES, themeAttrs, type FontPair, type Mode } from "@/lib/theme";
 import { saveField, saveLook } from "./actions";
 
 type ProjectValues = { title: string; organization: string; period: string; summary: string; story: string; link_url: string };
@@ -31,17 +30,20 @@ const NATIVE_FOCUSABLE = "a[href],button,input,textarea,select,summary,[tabindex
  * The on-page editor. The template renders exactly as on the live site; this wrapper listens
  * (in the capture phase, before the template's own handlers) for clicks on elements marked
  * data-edit and opens a small editor next to them. Links and forms are inert while editing.
- * Saving calls a server action and refreshes the server render, so React updates the page
- * normally: nothing here ever writes into the template's DOM text.
+ * Saving calls a server action; its revalidatePath sends the fresh render back in the same
+ * response, so there's one round trip and React updates the page normally. Nothing here writes
+ * into the template's text. Accent, fonts and mode are previewed instantly by setting the
+ * template root's theme attributes (the same ones the server renders); a template switch needs
+ * the server, so the page blurs softly until the new template arrives.
  */
 export function Editor({ data, children }: { data: EditorData; children: React.ReactNode }) {
-  const router = useRouter();
   const canvas = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [panel, setPanel] = useState<"fields" | "look" | null>(null);
   const [status, setStatus] = useState<Status>(null);
   const [toast, setToast] = useState<{ text: string; at: number } | null>(null);
-  const [refreshing, startRefresh] = useTransition();
+  const [switching, startSwitch] = useTransition(); // a template change is on its way
+  const [saving, startSaving] = useTransition();
   const dirty = useRef(false); // an open editor has unsaved changes
 
   const flash = useCallback((text: string) => setToast({ text, at: Date.now() }), []);
@@ -145,14 +147,16 @@ export function Editor({ data, children }: { data: EditorData; children: React.R
       return res.message;
     }
     setStatus({ kind: "saved", text: "Saved", at: Date.now() });
-    startRefresh(() => router.refresh());
     return null;
   }
 
   return (
-    <div className="ed">
-      <div ref={canvas} className="ed-canvas" data-refreshing={refreshing || undefined}>
+    <div className="ed" data-look={panel === "look" || undefined}>
+      <div ref={canvas} className="ed-canvas" data-switching={switching || undefined} data-saving={saving || undefined} aria-busy={switching || undefined}>
         {children}
+      </div>
+      <div className="ed-switch" aria-hidden={!switching} data-on={switching || undefined}>
+        <span><i className="ed-spin" aria-hidden="true" />Applying template</span>
       </div>
 
       <div className="ed-bar" role="toolbar" aria-label="Editor">
@@ -188,8 +192,17 @@ export function Editor({ data, children }: { data: EditorData; children: React.R
             onClose={() => setPanel(null)}
           />
         )}
-        {panel === "look" && <LookPanel look={data.look} onClose={() => setPanel(null)} onSaved={() => startRefresh(() => router.refresh())} onStatus={setStatus} />}
       </div>
+
+      {panel === "look" && (
+        <LookPanel
+          look={data.look}
+          canvas={canvas}
+          onClose={() => setPanel(null)}
+          onStatus={setStatus}
+          run={(templateChange, task) => (templateChange ? startSwitch : startSaving)(task)}
+        />
+      )}
 
       {editing && (
         <FieldPopover
@@ -372,30 +385,66 @@ function FieldsPanel({ data, onPick, onClose }: { data: EditorData; onPick: (k: 
 
 /* ---------- template and appearance ---------- */
 
-function LookPanel({ look, onClose, onSaved, onStatus }: { look: Look; onClose: () => void; onSaved: () => void; onStatus: (s: Status) => void }) {
+/** Sets the theme attributes the server would render, so look changes show before the save returns. */
+function previewLook(canvas: HTMLElement | null, look: Look) {
+  const root = canvas?.querySelector<HTMLElement>("[data-mode]");
+  if (!root) return;
+  const attrs = themeAttrs(look.theme, { accent: look.accent, font: look.font, mode: look.mode });
+  root.setAttribute("data-mode", attrs["data-mode"]);
+  root.setAttribute("data-font", attrs["data-font"]);
+  root.toggleAttribute("data-accent", "data-accent" in attrs);
+  for (const name of ["--t-display", "--t-body", "--t-accent", "--t-on-accent", "--t-accent-soft", "--t-accent-raw"]) root.style.removeProperty(name);
+  for (const [name, value] of Object.entries(attrs.style)) root.style.setProperty(name, String(value));
+}
+
+function LookPanel({ look, canvas, onClose, onStatus, run }: {
+  look: Look;
+  canvas: React.RefObject<HTMLDivElement | null>;
+  onClose: () => void;
+  onStatus: (s: Status) => void;
+  run: (templateChange: boolean, task: () => Promise<void>) => void;
+}) {
   usePanelDismiss(onClose);
   const [current, setCurrent] = useState<Look>(look);
   const [custom, setCustom] = useState(look.accent && !ACCENTS.some(a => a.hex === look.accent) ? look.accent : "#2f54eb");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const saved = useRef<Look>(look); // last look the server confirmed
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function change(next: Partial<Look>, delay = 0) {
     const value = { ...current, ...next };
+    const templateChange = value.theme !== saved.current.theme;
     setCurrent(value);
+    if (!templateChange) previewLook(canvas.current, value);
     clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
+    timer.current = setTimeout(() => {
       onStatus({ kind: "saving", text: "Saving…", at: Date.now() });
-      const res = await saveLook(value);
-      if (res.ok) {
-        onStatus({ kind: "saved", text: "Saved", at: Date.now() });
-        onSaved();
-      } else onStatus({ kind: "error", text: res.message, at: Date.now() });
+      run(templateChange, async () => {
+        const res = await saveLook(value);
+        if (res.ok) {
+          saved.current = value;
+          onStatus({ kind: "saved", text: "Saved", at: Date.now() });
+        } else {
+          onStatus({ kind: "error", text: res.message, at: Date.now() });
+          setCurrent(saved.current);
+          previewLook(canvas.current, saved.current);
+        }
+      });
     }, delay);
   }
 
   const isCustom = !!current.accent && !ACCENTS.some(a => a.hex === current.accent);
   return (
-    <div className="ed-panel ed-look" role="dialog" aria-label="Template and appearance">
+    <aside className="ed-drawer" role="dialog" aria-label="Template and appearance">
+      <div className="ed-drawer-head">
+        <div>
+          <h2>Look</h2>
+          <p>Changes save as you pick them.</p>
+        </div>
+        <button type="button" className="ed-btn ed-close" onClick={onClose} aria-label="Close">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
+      </div>
       <p className="ed-panel-title">Template</p>
       <div className="ed-templates" role="radiogroup" aria-label="Template">
         {TEMPLATES.map(t => (
@@ -442,7 +491,7 @@ function LookPanel({ look, onClose, onSaved, onStatus }: { look: Look; onClose: 
           </button>
         ))}
       </div>
-    </div>
+    </aside>
   );
 }
 

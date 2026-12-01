@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { Stage } from "./Stage";
-import { displayName, ed, firstName, initials, linkHost, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, firstName, initials, linkHost, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./mono.css";
 
 /**
@@ -43,11 +43,11 @@ export function Mono({ p }: TemplateProps) {
           </div>
         </Stage>
 
-        {p.projects.length > 0 && (
-          <section id="mo-work" className="mo-wrap mo-section" aria-labelledby="mo-work-h">
-            <h2 id="mo-work-h" className="mo-label">Work <span>({pad(p.projects.length)})</span></h2>
+        {workGroups(p.projects).map((g, gi) => (
+          <section key={g.id} id={groupAnchor("mo-work", g, gi)} className="mo-wrap mo-section" aria-labelledby={`mo-work-h-${g.id}`}>
+            <h2 id={`mo-work-h-${g.id}`} className="mo-label">{g.label} <span>({pad(g.items.length)})</span></h2>
             <ol className="mo-list">
-              {p.projects.map((pr, i) => (
+              {g.items.map((pr, i) => (
                 <li key={pr.id} className="mo-row">
                   <span className="mo-n">{pad(i + 1)}</span>
                   <div className="mo-main">
@@ -77,7 +77,7 @@ export function Mono({ p }: TemplateProps) {
               ))}
             </ol>
           </section>
-        )}
+        ))}
 
         {(p.bio || p.skills.length > 0 || p.education.length > 0) && (
           <section className="mo-wrap mo-section" aria-labelledby="mo-about-h">

@@ -9,6 +9,7 @@ import type { Portfolio, Project } from "@/lib/supabase/types";
 import { TEMPLATES, type TemplateId } from "@/lib/templates";
 import { deleteProject, moveProject, saveDetails, saveProject, type ActionState } from "./actions";
 import { Appearance, ImagePicker } from "./extras";
+import { saveLook } from "@/app/editor/actions";
 
 /* ---------- small pieces ---------- */
 
@@ -256,10 +257,39 @@ const TEMPLATE_NOTES: Record<TemplateId, string> = {
   mono: "Premium · minimal 3D",
 };
 
+const LOOK_FIELDS = new Set(["theme", "accent", "accent_custom", "font", "mode"]);
+
 export function DetailsForm({ portfolio, rootDomain }: { portfolio: Portfolio; rootDomain: string }) {
   const [state, action] = useActionState(saveDetails, null);
+  const [look, setLook] = useState<ActionState>(null);
+  const [lookSaving, setLookSaving] = useState(false);
+  const lookTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(lookTimer.current), []);
+
+  // Template and appearance save on their own as soon as they change; the rest waits for "Save details".
+  function onChange(e: React.FormEvent<HTMLFormElement>) {
+    const target = e.target as HTMLInputElement;
+    if (!LOOK_FIELDS.has(target.name)) return;
+    const form = e.currentTarget;
+    clearTimeout(lookTimer.current);
+    // Runs after React has rendered the change (the custom colour input appears only then).
+    lookTimer.current = setTimeout(async () => {
+      const fd = new FormData(form);
+      const accent = String(fd.get("accent") ?? "");
+      setLookSaving(true);
+      const res = await saveLook({
+        theme: String(fd.get("theme") ?? portfolio.theme) as Portfolio["theme"],
+        accent: accent === "custom" ? String(fd.get("accent_custom") ?? "") || null : accent || null,
+        font: String(fd.get("font") ?? "default") as Parameters<typeof saveLook>[0]["font"],
+        mode: String(fd.get("mode") ?? "default") as Parameters<typeof saveLook>[0]["mode"],
+      });
+      setLookSaving(false);
+      setLook({ ok: res.ok, message: res.ok ? "Look saved" : res.message, at: Date.now() });
+    }, target.type === "color" ? 400 : 120);
+  }
+
   return (
-    <form action={action} className="db-card db-form">
+    <form action={action} onChange={onChange} className="db-card db-form">
       <div className="db-card-head">
         <h2>Details</h2>
         <p>What visitors see at the top of your site.</p>
@@ -326,6 +356,10 @@ export function DetailsForm({ portfolio, rootDomain }: { portfolio: Portfolio; r
       </fieldset>
 
       <Appearance options={portfolio.theme_options} />
+      <p className="db-autosave">
+        <span>Template and appearance save as soon as you pick them.</span>
+        {lookSaving ? <span className="db-status"><span className="db-msg">Saving…</span></span> : <Status state={look} />}
+      </p>
 
       <div className="db-actions">
         <Status state={state} />
@@ -345,7 +379,13 @@ export function ProjectCard({ project, first, last }: { project: Project; first:
       <form action={action} className="db-form">
         <input type="hidden" name="id" value={project.id} />
         <div className="db-project-head">
-          <span className={`db-pill${project.approved ? " ok" : ""}`}>{project.approved ? "Approved" : "Draft"}</span>
+          <div className="db-head-left">
+            <span className={`db-pill${project.approved ? " ok" : ""}`}>{project.approved ? "Approved" : "Draft"}</span>
+            <div className="db-kind" role="radiogroup" aria-label="Shows under">
+              <label><input type="radio" name="kind" value="experience" defaultChecked={project.kind === "experience"} /><span>Experience</span></label>
+              <label><input type="radio" name="kind" value="project" defaultChecked={project.kind !== "experience"} /><span>Project</span></label>
+            </div>
+          </div>
           <div className="db-order">
             <button type="submit" formAction={moveProject} name="dir" value="up" className="db-icon" disabled={first} aria-label={`Move ${project.title} up`}>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10l4-4 4 4" /></svg>

@@ -1,31 +1,22 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { CopyEmail } from "./CopyEmail";
-import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, workGroups } from "./shared";
 import "./modern.css";
 
 /**
  * Modern: a bento grid. Identity and contact share the first row, then whichever of
- * experience, skills, education and links the resume has are packed two per row
- * (alternating 5/7 widths), then one card per project. Odd leftovers go full width,
+ * skills, education and links the resume has are packed two per row
+ * (alternating 5/7 widths), then the experience and project cards, each group under its own heading. Odd leftovers go full width,
  * so the grid never shows holes whatever the resume contains.
  */
 export function Modern({ p }: TemplateProps) {
   const name = displayName(p.name);
-  const timeline = p.projects.filter(pr => pr.organization).slice(0, 5);
   const hasContactCard = !!p.email || !!p.resume_url;
   let i = 0;
   const next = () => ({ "--i": i++ }) as React.CSSProperties;
 
   const small: Array<{ key: string; node: React.ReactNode; edit?: string }> = [];
-  if (timeline.length) small.push({ key: "exp", node: (
-    <>
-      <h2 className="md-label">Experience</h2>
-      <ol className="md-list">
-        {timeline.map(pr => <li key={pr.id}><b>{pr.organization}</b><span>{pr.period}</span></li>)}
-      </ol>
-    </>
-  ) });
   if (p.skills.length) small.push({ key: "skills", edit: "skills", node: (
     <>
       <h2 className="md-label">Skills</h2>
@@ -97,10 +88,10 @@ export function Modern({ p }: TemplateProps) {
             </section>
           ))}
 
-          {p.projects.length > 0 && <h2 className="md-section" style={next()}>Selected work</h2>}
-
-          {p.projects.map((pr, n) => (
-            <article key={pr.id} className={`md-card md-project${n === p.projects.length - 1 && n % 2 === 0 ? " md-wide" : ""}`} style={next()}>
+          {workGroups(p.projects).map(g => [
+            <h2 key={g.id} className="md-section" style={next()}>{g.label}</h2>,
+            ...g.items.map((pr, n) => (
+            <article key={pr.id} className={`md-card md-project${n === g.items.length - 1 && n % 2 === 0 ? " md-wide" : ""}`} style={next()}>
               {pr.image_url ? (
                 <div className="md-cover md-cover-img"><img src={pr.image_url} alt={pr.title} loading="lazy" decoding="async" /></div>
               ) : (
@@ -132,7 +123,8 @@ export function Modern({ p }: TemplateProps) {
                 )}
               </div>
             </article>
-          ))}
+            )),
+          ])}
 
           {p.contact && (
             <section id="contact" className="md-card md-form" style={next()} aria-labelledby="md-form-h">

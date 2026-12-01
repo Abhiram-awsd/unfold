@@ -38,7 +38,7 @@ export const SAMPLE_PORTFOLIO: PublicPortfolio = {
   theme_options: {},
   contact: true,
   resume_url: null,
-  projects: SAMPLE_RESUME.projects.map((p, i) => ({ id: `sample-${i + 1}`, image_url: null, link_url: null, stars: null, language: null, ...p })),
+  projects: SAMPLE_RESUME.projects.map((p, i) => ({ id: `sample-${i + 1}`, image_url: null, link_url: null, stars: null, language: null, ...p, kind: p.kind ?? "project" })),
 };
 
 /** Premium templates are free to use while there are no paid plans. Flip this when billing ships. */

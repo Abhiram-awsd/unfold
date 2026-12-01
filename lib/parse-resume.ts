@@ -44,6 +44,10 @@ export const ResumeSchema = z.object({
   projects: z
     .array(
       z.object({
+        kind: z
+          .enum(["experience", "project"])
+          .optional()
+          .describe("\"experience\" for a job, internship, freelance or volunteer role; \"project\" for a personal, academic or side project"),
         title: z.string().describe("A short project or achievement title, 2–5 words"),
         organization: z.string().nullable().describe("Employer, client or school"),
         period: z.string().nullable().describe("Dates as written, e.g. 2022–2024"),
@@ -105,6 +109,7 @@ export function tidyResume(r: ResumeData): ResumeData {
       .slice(0, 5),
     projects: r.projects
       .map(p => ({
+        kind: p.kind ?? (clean(p.organization) ? "experience" : "project"),
         title: clean(p.title),
         organization: clean(p.organization) || null,
         period: clean(p.period) || null,

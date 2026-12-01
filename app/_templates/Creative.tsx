@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
-import { displayName, ed, firstName, keyWord, linkHost, meta, pad, repoMeta, resumeLabel, rootAttrs, splitOn, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, firstName, keyWord, linkHost, meta, pad, repoMeta, resumeLabel, rootAttrs, splitOn, track, UnfoldBadge, year, type TemplateProps, workGroups } from "./shared";
 import "./creative.css";
 
 /**
@@ -54,11 +54,11 @@ export function Creative({ p }: TemplateProps) {
           )}
         </section>
 
-        {p.projects.length > 0 && (
-          <section className="cr-wrap cr-work" aria-labelledby="cr-work-h">
-            <h2 id="cr-work-h" className="cr-h2">Things I’ve <em>made</em></h2>
+        {workGroups(p.projects).map(g => (
+          <section key={g.id} className="cr-wrap cr-work" aria-labelledby={`cr-work-h-${g.id}`}>
+            <h2 id={`cr-work-h-${g.id}`} className="cr-h2">{g.id === "experience" ? <>Where I’ve <em>worked</em></> : <>Things I’ve <em>made</em></>}</h2>
             <ol className="cr-grid">
-              {p.projects.map((pr, i) => (
+              {g.items.map((pr, i) => (
                 <li key={pr.id} className={`cr-card cr-c${i % 5}`}>
                   <div className="cr-card-top">
                     <span className="cr-num">{pad(i + 1)}</span>
@@ -79,7 +79,7 @@ export function Creative({ p }: TemplateProps) {
               ))}
             </ol>
           </section>
-        )}
+        ))}
 
         {(p.bio || p.skills.length > 0 || p.education.length > 0) && (
           <section className="cr-wrap cr-about" aria-labelledby="cr-about-h">

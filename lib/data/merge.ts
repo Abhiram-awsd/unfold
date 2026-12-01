@@ -1,5 +1,5 @@
 import type { ResumeData } from "@/lib/parse-resume";
-import type { Education, Portfolio, PortfolioLink } from "@/lib/supabase/types";
+import type { Education, Portfolio, PortfolioLink, ProjectKind } from "@/lib/supabase/types";
 import { RESERVED_SLUGS, SLUG_PATTERN, slugify } from "@/lib/site";
 
 /** Fields for a brand-new portfolio created from a parsed resume. */
@@ -40,7 +40,9 @@ export function mergedPortfolioFields(existing: Portfolio, parsed: ResumeData) {
 /** Projects from the resume whose titles the user doesn't already have. */
 export function newProjects(parsed: ResumeData, existingTitles: string[]) {
   const known = new Set(existingTitles.map(t => t.trim().toLowerCase()));
-  return parsed.projects.filter(p => !known.has(p.title.trim().toLowerCase()));
+  return parsed.projects
+    .filter(p => !known.has(p.title.trim().toLowerCase()))
+    .map(p => ({ ...p, kind: p.kind ?? (p.organization ? "experience" : "project") }) as typeof p & { kind: ProjectKind });
 }
 
 /** Candidate web addresses for a name: "tara-vance", then "tara-vance-4821"… */

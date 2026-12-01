@@ -82,6 +82,7 @@ describe("rule-based resume reader", () => {
     });
     expect(r.projects[0].story).toContain("Cut charting time by 30% across 14 hospitals.");
     expect(r.projects[1]).toMatchObject({ title: "Product Designer", organization: "Fintrust Bank", period: "2017–2020" });
+    expect(r.projects.map(p => p.kind)).toEqual(["experience", "experience"]);
   });
 
   it("reads a student resume with projects instead of jobs", () => {
@@ -93,6 +94,7 @@ describe("rule-based resume reader", () => {
     expect(r.skills).toEqual(["Python", "Java", "TypeScript", "React", "Node.js", "Django"]);
     expect(r.education[0]).toMatchObject({ school: "ABC Institute of Technology", degree: "B.Tech in Computer Science", period: "2020–2024" });
     expect(r.projects.map(p => p.title)).toEqual(["Campus Voice", "Expense Splitter"]);
+    expect(r.projects.map(p => p.kind)).toEqual(["project", "project"]);
     expect(r.projects[0].summary).toBe("Built a feedback app used by 900 students.");
     expect(r.bio).toContain("I work with Python, Java and TypeScript.");
   });

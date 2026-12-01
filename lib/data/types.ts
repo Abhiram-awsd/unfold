@@ -38,10 +38,10 @@ export type PortfolioEdit = {
   contact_enabled: boolean;
 };
 
-export type ProjectEdit = Pick<Project, "title" | "organization" | "period" | "summary" | "story" | "approved" | "link_url">;
+export type ProjectEdit = Pick<Project, "kind" | "title" | "organization" | "period" | "summary" | "story" | "approved" | "link_url">;
 
 /** A new project draft from an import (always a draft until the owner approves it). */
-export type ProjectDraft = Pick<Project, "title" | "organization" | "period" | "summary" | "story" | "link_url" | "repo" | "stars" | "language">;
+export type ProjectDraft = Pick<Project, "kind" | "title" | "organization" | "period" | "summary" | "story" | "link_url" | "repo" | "stars" | "language">;
 
 export type ResumeImport = { file: Buffer; ext: ResumeExt; fileName: string; parsed: ResumeData };
 

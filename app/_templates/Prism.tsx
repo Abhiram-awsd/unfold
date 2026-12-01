@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { Stage } from "./Stage";
-import { displayName, ed, firstName, initials, linkHost, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, firstName, initials, linkHost, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./prism.css";
 
 /**
@@ -59,12 +59,12 @@ export function Prism({ p }: TemplateProps) {
           <ul className="pz-wrap pz-skills" aria-label="Skills" {...ed("skills")}>{p.skills.map(s => <li key={s}>{s}</li>)}</ul>
         )}
 
-        {p.projects.length > 0 && (
-          <section id="pz-work" className="pz-wrap pz-section" aria-labelledby="pz-work-h">
-            <h2 id="pz-work-h" className="pz-h2">Selected work</h2>
+        {workGroups(p.projects).map((g, gi) => (
+          <section key={g.id} id={groupAnchor("pz-work", g, gi)} className="pz-wrap pz-section" aria-labelledby={`pz-work-h-${g.id}`}>
+            <h2 id={`pz-work-h-${g.id}`} className="pz-h2">{g.label}</h2>
             <div className="pz-grid">
-              {p.projects.map((pr, i) => (
-                <Stage key={pr.id} className={`pz-tilt${i === p.projects.length - 1 && i % 2 === 0 ? " pz-wide" : ""}`} max={6}>
+              {g.items.map((pr, i) => (
+                <Stage key={pr.id} className={`pz-tilt${i === g.items.length - 1 && i % 2 === 0 ? " pz-wide" : ""}`} max={6}>
                   <article className="pz-card">
                     <div className={`pz-cover pz-cover-${i % 3}`}>
                       {pr.image_url ? <img src={pr.image_url} alt={pr.title} loading="lazy" decoding="async" /> : <span aria-hidden="true">{pad(i + 1)}</span>}
@@ -93,7 +93,7 @@ export function Prism({ p }: TemplateProps) {
               ))}
             </div>
           </section>
-        )}
+        ))}
 
         {p.education.length > 0 && (
           <section id="pz-about" className="pz-wrap pz-section" aria-labelledby="pz-edu-h">

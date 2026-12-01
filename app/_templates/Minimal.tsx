@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
-import { displayName, ed, firstName, linkHost, meta, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, firstName, linkHost, meta, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./minimal.css";
 
 /**
@@ -31,11 +31,11 @@ export function Minimal({ p }: TemplateProps) {
           </p>
         </section>
 
-        {p.projects.length > 0 && (
-          <section id="work" className="mn-section mn-in" style={{ "--i": 2 } as React.CSSProperties} aria-labelledby="mn-work">
-            <h2 id="mn-work" className="mn-label">Work</h2>
+        {workGroups(p.projects).map((g, gi) => (
+          <section key={g.id} id={groupAnchor("work", g, gi)} className="mn-section mn-in" style={{ "--i": 2 } as React.CSSProperties} aria-labelledby={`mn-work-${g.id}`}>
+            <h2 id={`mn-work-${g.id}`} className="mn-label">{g.label}</h2>
             <ul className="mn-work">
-              {p.projects.map(pr => (
+              {g.items.map(pr => (
                 <li key={pr.id}>
                   <details className="mn-item">
                     <summary>
@@ -62,7 +62,7 @@ export function Minimal({ p }: TemplateProps) {
               ))}
             </ul>
           </section>
-        )}
+        ))}
 
         {p.education.length > 0 && (
           <section className="mn-section mn-in" style={{ "--i": 3 } as React.CSSProperties} aria-labelledby="mn-edu">

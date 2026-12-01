@@ -22,6 +22,7 @@ export const SAMPLE_RESUME: ResumeData = {
   ],
   projects: [
     {
+      kind: "experience",
       title: "Care dashboard",
       organization: "Halden Health",
       period: "2022–now",
@@ -29,6 +30,7 @@ export const SAMPLE_RESUME: ResumeData = {
       story: "Nurses were switching between four tools to plan a shift. I mapped their day with twelve nurses, merged the tools into one dashboard and shipped it in stages. Time spent on handover notes dropped by a third.",
     },
     {
+      kind: "experience",
       title: "Mobile banking app",
       organization: "Kestrel Bank",
       period: "2019–2022",
@@ -36,6 +38,7 @@ export const SAMPLE_RESUME: ResumeData = {
       story: "New customers were dropping off at identity checks. I split the flow into three short steps with clear progress, and activation rose 18% in six weeks.",
     },
     {
+      kind: "experience",
       title: "Token design system",
       organization: "Studio Fennel",
       period: "2017–2019",
@@ -43,6 +46,7 @@ export const SAMPLE_RESUME: ResumeData = {
       story: "Every client project started from scratch. I built a shared token library with the front-end team, which cut the time to a first prototype from two weeks to four days.",
     },
     {
+      kind: "project",
       title: "Accessible forms kit",
       organization: "Side project",
       period: "2021",

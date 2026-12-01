@@ -20,9 +20,9 @@ export function DeveloperView({ p, activity }: TemplateProps & { activity: Activ
   const sections = useMemo(
     () =>
       [
-        { id: "work", label: "Work", show: p.projects.length > 0 },
+        { id: "work", label: "Projects", show: p.projects.some(x => x.kind !== "experience") },
         { id: "activity", label: "Activity", show: !!activity },
-        { id: "experience", label: "Experience", show: p.projects.some(x => x.organization) || p.education.length > 0 },
+        { id: "experience", label: "Experience", show: p.projects.some(x => x.kind === "experience") || p.education.length > 0 },
         { id: "skills", label: "Skills", show: p.skills.length > 0 },
         { id: "contact", label: "Contact", show: !!p.email || p.links.length > 0 || p.contact || !!p.resume_url },
       ].filter(s => s.show),
@@ -66,8 +66,9 @@ export function DeveloperView({ p, activity }: TemplateProps & { activity: Activ
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const work = p.projects;
-  const timeline = p.projects.filter(x => x.organization);
+  // Projects get the card grid; jobs go in the Experience timeline with their summary.
+  const work = p.projects.filter(x => x.kind !== "experience");
+  const timeline = p.projects.filter(x => x.kind === "experience");
 
   return (
     <div className="dv" {...rootAttrs(p)}>
@@ -83,7 +84,7 @@ export function DeveloperView({ p, activity }: TemplateProps & { activity: Activ
             </h1>
             {p.bio && <p className="dv-lede dv-in" style={{ "--i": 2 } as React.CSSProperties} {...ed("bio")}>{p.bio}</p>}
             <div className="dv-cta dv-in" style={{ "--i": 3 } as React.CSSProperties}>
-              {work.length > 0 && <MetalLink href="#dv-work">See my work</MetalLink>}
+              {(work.length > 0 || timeline.length > 0) && <MetalLink href={work.length ? "#dv-work" : "#dv-experience"}>See my work</MetalLink>}
               {p.email && <button type="button" className="dv-btn dv-ghost" onClick={copyEmail} {...track("email")}>Copy email</button>}
               {!p.email && p.contact && <a className="dv-btn dv-ghost" href="#dv-contact">Get in touch</a>}
               {p.resume_url && <a className="dv-btn dv-ghost" href={p.resume_url} {...track("resume")}>{resumeLabel(p.resume_url)}</a>}
@@ -99,7 +100,7 @@ export function DeveloperView({ p, activity }: TemplateProps & { activity: Activ
 
         {work.length > 0 && (
           <section id="dv-work" className="dv-wrap dv-section" aria-labelledby="dv-work-h">
-            <SectionHead id="dv-work-h" path="work" title="Selected work" />
+            <SectionHead id="dv-work-h" path="work" title="Projects" />
             <div className={`dv-grid ${gridLayout(work.length)}`}>
               {work.map((pr, i) => (
                 <article key={pr.id} className="dv-card dv-proj">
@@ -146,7 +147,11 @@ export function DeveloperView({ p, activity }: TemplateProps & { activity: Activ
               {timeline.map(pr => (
                 <li key={pr.id}>
                   <span className="dv-xp-when">{pr.period ?? ""}</span>
-                  <span className="dv-xp-what"><b>{pr.organization}</b><span>{pr.title}</span></span>
+                  <span className="dv-xp-what">
+                    <b {...ed(pr.organization ? "project.organization" : "project.title", pr.id)}>{pr.organization ?? pr.title}</b>
+                    {pr.organization && <span {...ed("project.title", pr.id)}>{pr.title}</span>}
+                    {pr.summary && <span className="dv-xp-sum" {...ed("project.summary", pr.id)}>{pr.summary}</span>}
+                  </span>
                 </li>
               ))}
               {p.education.map((e, i) => (

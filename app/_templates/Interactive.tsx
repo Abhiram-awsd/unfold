@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ContactForm } from "./ContactForm";
-import { displayName, ed, fill, firstName, linkHost, meta, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, fill, firstName, linkHost, meta, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, workGroups } from "./shared";
 import "./interactive.css";
 
 /**
@@ -103,14 +103,14 @@ export function Interactive({ p }: TemplateProps) {
           </div>
         )}
 
-        {p.projects.length > 0 && (
-          <section className="ix-wrap ix-work" aria-labelledby="ix-work-h">
-            <h2 id="ix-work-h" className="ix-label">Selected work <span>({pad(p.projects.length)})</span></h2>
+        {workGroups(p.projects).map(g => (
+          <section key={g.id} className="ix-wrap ix-work" aria-labelledby={`ix-work-h-${g.id}`}>
+            <h2 id={`ix-work-h-${g.id}`} className="ix-label">{g.label} <span>({pad(g.items.length)})</span></h2>
             <ol className="ix-list" onPointerLeave={() => setHovered(null)}>
-              {p.projects.map((pr, i) => {
+              {g.items.map((pr, i) => {
                 const isOpen = open === pr.id;
                 return (
-                  <li key={pr.id} className={`ix-row${isOpen ? " open" : ""}`} onPointerEnter={() => setHovered(isOpen ? null : i)}>
+                  <li key={pr.id} className={`ix-row${isOpen ? " open" : ""}`} onPointerEnter={() => setHovered(isOpen ? null : p.projects.indexOf(pr))}>
                     <button
                       type="button"
                       className="ix-head"
@@ -155,7 +155,7 @@ export function Interactive({ p }: TemplateProps) {
               })}
             </ol>
           </section>
-        )}
+        ))}
 
         {p.education.length > 0 && (
           <section className="ix-wrap ix-edu" aria-labelledby="ix-edu-h">

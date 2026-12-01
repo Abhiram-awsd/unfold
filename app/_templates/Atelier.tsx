@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { Stage } from "./Stage";
-import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./atelier.css";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -50,11 +50,11 @@ export function Atelier({ p }: TemplateProps) {
           </div>
         </Stage>
 
-        {p.projects.length > 0 && (
-          <section id="at-work" className="at-wrap at-section" aria-labelledby="at-work-h">
-            <h2 id="at-work-h" className="at-h2"><span>Selected</span> work</h2>
+        {workGroups(p.projects).map((g, gi) => (
+          <section key={g.id} id={groupAnchor("at-work", g, gi)} className="at-wrap at-section" aria-labelledby={`at-work-h-${g.id}`}>
+            <h2 id={`at-work-h-${g.id}`} className="at-h2"><span>Selected</span> {g.id === "experience" ? "experience" : "projects"}</h2>
             <ol className="at-plates">
-              {p.projects.map((pr, i) => (
+              {g.items.map((pr, i) => (
                 <li key={pr.id} className="at-plate">
                   <Stage className="at-frame" max={9}>
                     <div className="at-mat">
@@ -78,7 +78,7 @@ export function Atelier({ p }: TemplateProps) {
               ))}
             </ol>
           </section>
-        )}
+        ))}
 
         {(p.bio || p.skills.length > 0 || p.education.length > 0) && (
           <section id="at-about" className="at-wrap at-section at-about" aria-labelledby="at-about-h">

@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { ContactForm } from "./ContactForm";
-import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./dark.css";
 
 const SECTIONS = [
@@ -99,11 +99,11 @@ export function Dark({ p }: TemplateProps) {
             </section>
           )}
 
-          {p.projects.length > 0 && (
-            <section id="dk-work" className="dk-section" aria-labelledby="dk-work-h">
-              <h2 id="dk-work-h" className="dk-label">Selected work</h2>
+          {workGroups(p.projects).map((g, gi) => (
+            <section key={g.id} id={groupAnchor("dk-work", g, gi)} className="dk-section" aria-labelledby={`dk-work-h-${g.id}`}>
+              <h2 id={`dk-work-h-${g.id}`} className="dk-label">{g.label}</h2>
               <ol className="dk-list" onPointerMove={onPointerMove}>
-                {p.projects.map(pr => (
+                {g.items.map(pr => (
                   <li key={pr.id} className="dk-card">
                     <p className="dk-period" {...ed("project.period", pr.id)}>{pr.period}</p>
                     <div>
@@ -129,7 +129,7 @@ export function Dark({ p }: TemplateProps) {
                 ))}
               </ol>
             </section>
-          )}
+          ))}
 
           {hasContact && (
             <section id="dk-contact" className="dk-section dk-contact" aria-labelledby="dk-contact-h">

@@ -104,6 +104,7 @@ export type Database = {
           portfolio_id: string;
           user_id: string;
           position: number;
+          kind: ProjectKind;
           title: string;
           organization: string | null;
           period: string | null;
@@ -122,6 +123,7 @@ export type Database = {
           portfolio_id: string;
           user_id?: string;
           position?: number;
+          kind?: ProjectKind;
           title: string;
           organization?: string | null;
           period?: string | null;
@@ -136,6 +138,7 @@ export type Database = {
         };
         Update: {
           position?: number;
+          kind?: ProjectKind;
           title?: string;
           organization?: string | null;
           period?: string | null;
@@ -182,6 +185,9 @@ export type Database = {
 };
 
 export type Portfolio = Database["public"]["Tables"]["portfolios"]["Row"];
+/** A job or role ("experience") versus a personal, academic or side project. */
+export type ProjectKind = "experience" | "project";
+
 export type Project = Database["public"]["Tables"]["projects"]["Row"];
 export type Message = Database["public"]["Tables"]["messages"]["Row"];
 
@@ -207,6 +213,7 @@ export type PublicPortfolio = {
   resume_url: string | null;
   projects: Array<{
     id: string;
+    kind: ProjectKind;
     title: string;
     organization: string | null;
     period: string | null;
