@@ -4,7 +4,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Activity } from "@/lib/github";
 import { ContactForm } from "./ContactForm";
+import { Decrypt, LocalTime, ViewCount } from "./components";
 import { displayName, ed, firstName, initials, linkHost, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps } from "./shared";
+import { zoneFor } from "@/lib/timezone";
 import "./developer.css";
 
 type Cmd = { label: string; hint: string; run: () => void };
@@ -67,6 +69,7 @@ export function DeveloperView({ p, activity }: TemplateProps & { activity: Activ
   }, []);
 
   // Projects get the card grid; jobs go in the Experience timeline with their summary.
+  const zone = zoneFor(p.location);
   const work = p.projects.filter(x => x.kind !== "experience");
   const timeline = p.projects.filter(x => x.kind === "experience");
 
@@ -93,6 +96,8 @@ export function DeveloperView({ p, activity }: TemplateProps & { activity: Activ
               {work.length > 0 && <div><dt>projects</dt><dd>{work.length}</dd></div>}
               {p.skills.length > 0 && <div><dt>skills</dt><dd>{p.skills.length}</dd></div>}
               {activity?.total != null && <div><dt>contributions</dt><dd>{activity.total.toLocaleString("en-US")}</dd></div>}
+              {zone && <div><dt>local time</dt><dd><LocalTime zone={zone} /></dd></div>}
+              {p.visits != null && <div><dt>visits</dt><dd><ViewCount visits={p.visits} className="dv-views" /></dd></div>}
             </dl>
           </div>
           <Liquid />
@@ -230,7 +235,7 @@ function SectionHead({ id, path, title, note }: { id: string; path: string; titl
     <div className="dv-head">
       <div>
         <p className="dv-eyebrow">{path}</p>
-        <h2 id={id}>{title}</h2>
+        <h2 id={id}><span className="dv-sr">{title}</span><Decrypt text={title} /></h2>
       </div>
       {note && <p className="dv-note">{note}</p>}
     </div>

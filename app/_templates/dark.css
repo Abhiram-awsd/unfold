@@ -121,3 +121,5 @@
   .dk-side > *,.dk-main{animation:none}
   .dk-line{transition:none}
 }
+
+.dk-metabits{margin-top:10px;font:500 12px var(--font-jetbrains),monospace;color:var(--dk-dim)}

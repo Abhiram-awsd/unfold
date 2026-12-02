@@ -42,7 +42,8 @@
 
 .mo-section{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,10fr);gap:16px 24px;padding-block:clamp(40px,6vw,72px);border-top:1px solid var(--mo-line)}
 .mo-label{margin:0;font:500 14px/1.6 var(--mo-body)}
-.mo-label span{color:var(--mo-dim);font-variant-numeric:tabular-nums}
+.mo-label .mo-count{color:var(--mo-dim);font-variant-numeric:tabular-nums}
+.mo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mo-list{list-style:none;margin:0;padding:0}
 .mo-row{display:grid;grid-template-columns:44px minmax(0,5fr) minmax(0,6fr);gap:12px 24px;padding-block:24px;border-top:1px solid var(--mo-line)}
 .mo-row:first-child{border-top:0;padding-top:0}

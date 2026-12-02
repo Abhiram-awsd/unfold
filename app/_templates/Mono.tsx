@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { Stage } from "./Stage";
+import { Decrypt, MetaBits } from "./components";
 import { displayName, ed, firstName, initials, linkHost, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./mono.css";
 
@@ -45,7 +46,7 @@ export function Mono({ p, github }: TemplateProps) {
 
         {workGroups(p.projects).map((g, gi) => (
           <section key={g.id} id={groupAnchor("mo-work", g, gi)} className="mo-wrap mo-section" aria-labelledby={`mo-work-h-${g.id}`}>
-            <h2 id={`mo-work-h-${g.id}`} className="mo-label">{g.label} <span>({pad(g.items.length)})</span></h2>
+            <h2 id={`mo-work-h-${g.id}`} className="mo-label"><span className="mo-sr">{g.label}</span><Decrypt text={g.label} /> <span className="mo-count">({pad(g.items.length)})</span></h2>
             <ol className="mo-list">
               {g.items.map((pr, i) => (
                 <li key={pr.id} className="mo-row">
@@ -81,7 +82,7 @@ export function Mono({ p, github }: TemplateProps) {
 
         {(p.bio || p.skills.length > 0 || p.education.length > 0) && (
           <section className="mo-wrap mo-section" aria-labelledby="mo-about-h">
-            <h2 id="mo-about-h" className="mo-label">About</h2>
+            <h2 id="mo-about-h" className="mo-label"><span className="mo-sr">About</span><Decrypt text="About" /></h2>
             <div className="mo-about">
               {p.bio && <p className="mo-bio" {...ed("bio")}>{p.bio}</p>}
               {p.skills.length > 0 && <p className="mo-dim" {...ed("skills")}>{p.skills.join(" / ")}</p>}
@@ -98,7 +99,7 @@ export function Mono({ p, github }: TemplateProps) {
 
         {hasContact && (
           <section id="mo-contact" className="mo-wrap mo-section" aria-labelledby="mo-contact-h">
-            <h2 id="mo-contact-h" className="mo-label">Contact</h2>
+            <h2 id="mo-contact-h" className="mo-label"><span className="mo-sr">Contact</span><Decrypt text="Contact" /></h2>
             <div className="mo-about">
               {p.email && <a className="mo-email" href={`mailto:${p.email}`} {...track("email")} {...ed("email")}>{p.email}</a>}
               {p.links.length > 0 && (
@@ -112,6 +113,7 @@ export function Mono({ p, github }: TemplateProps) {
 
       <footer className="mo-wrap mo-end">
         <span>© {year()} {name}</span>
+            <MetaBits p={p} />
         <UnfoldBadge show={p.show_badge} className="mo-badge" />
       </footer>
     </div>

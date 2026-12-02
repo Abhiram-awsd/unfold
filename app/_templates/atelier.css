@@ -91,3 +91,5 @@
   .at-top{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){.at-sheet{animation:none}}
+
+.at-metabits{margin-bottom:14px;font-size:13px;color:var(--at-muted)}

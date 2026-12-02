@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ContactForm } from "./ContactForm";
+import { ClickSpark, MetaBits } from "./components";
 import { displayName, ed, fill, firstName, linkHost, meta, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, workGroups } from "./shared";
 import "./interactive.css";
 
@@ -71,6 +72,7 @@ export function Interactive({ p, github }: TemplateProps) {
 
   return (
     <div className="ix" {...rootAttrs(p)}>
+      <ClickSpark />
       <header className="ix-wrap ix-top">
         <span className="ix-id">
           {p.avatar_url && <img className="ix-avatar" src={p.avatar_url} alt="" width={32} height={32} />}
@@ -197,6 +199,7 @@ export function Interactive({ p, github }: TemplateProps) {
 
       <footer className="ix-wrap ix-foot">
         <span>© {year()} {name}</span>
+            <MetaBits p={p} />
         <UnfoldBadge show={p.show_badge} className="ix-badge" />
       </footer>
 

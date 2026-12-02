@@ -26,3 +26,10 @@
   background:var(--fx-bubble,#111);color:var(--fx-on-bubble,#fff);font:500 14px/1 inherit;letter-spacing:-.01em;
   scale:0;transition:scale 260ms var(--ease-out,cubic-bezier(.23,1,.32,1))}
 .fx-bubble[data-on] span{scale:1}
+
+/* MetaBits */
+.fx-meta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.fx-meta-time,.fx-meta-views{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.fx-meta-time i{width:6px;height:6px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 3px color-mix(in srgb,#1f9d55 22%,transparent)}
+.fx-meta-views svg{width:15px;height:15px}
+.fx-meta .vc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

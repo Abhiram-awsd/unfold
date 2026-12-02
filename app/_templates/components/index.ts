@@ -21,3 +21,4 @@ export { HoverPreview } from "./HoverPreview";
 export { ClickSpark } from "./ClickSpark";
 export { Marquee } from "./Marquee";
 export { CursorBubble } from "./CursorBubble";
+export { MetaBits } from "./MetaBits";

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { Stage } from "./Stage";
+import { MetaBits } from "./components";
 import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./atelier.css";
 
@@ -34,6 +35,7 @@ export function Atelier({ p, github }: TemplateProps) {
         <Stage className="at-wrap at-hero" max={7}>
           <div className="at-hero-text">
             {p.location && <p className="at-kicker" {...ed("location")}>{p.location}</p>}
+            <MetaBits p={p} className="at-metabits" />
             <h1 {...ed(p.headline ? "headline" : "name")}>{p.headline || name}</h1>
             <p className="at-cta">
               {p.projects.length > 0 && <a className="at-btn" href="#at-work">View the work</a>}
@@ -124,6 +126,7 @@ export function Atelier({ p, github }: TemplateProps) {
 
       <footer className="at-wrap at-end">
         <span>© {year()} {name}</span>
+            <MetaBits p={p} />
         <UnfoldBadge show={p.show_badge} className="at-badge" />
       </footer>
     </div>

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { CopyEmail } from "./CopyEmail";
+import { MetaBits, TileBanner } from "./components";
 import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, workGroups } from "./shared";
 import "./modern.css";
 
@@ -66,6 +67,7 @@ export function Modern({ p, github }: TemplateProps) {
         <main className="md-grid">
           <section className={`md-card md-intro${hasContactCard ? "" : " md-s12"}`} style={next()} aria-label="Introduction">
             {p.location && <p className="md-kicker" {...ed("location")}><span className="md-dot" aria-hidden="true" />{p.location}</p>}
+            <MetaBits p={p} className="md-metabits" />
             <h1 {...ed(p.headline ? "headline" : "name")}>{p.headline || name}</h1>
             {p.bio && <p className="md-bio" {...ed("bio")}>{p.bio}</p>}
           </section>
@@ -79,6 +81,12 @@ export function Modern({ p, github }: TemplateProps) {
                 {p.email && <CopyEmail email={p.email} className="md-btn md-btn-ghost" />}
                 {p.resume_url && <a className={`md-btn ${p.email ? "md-btn-ghost" : "md-btn-light"}`} href={p.resume_url} {...track("resume")}>{resumeLabel(p.resume_url)}</a>}
               </div>
+            </section>
+          )}
+
+          {p.cover_url && (
+            <section className="md-card md-cover-card" style={{ ...next(), gridColumn: "1 / -1" }}>
+              <TileBanner src={p.cover_url} label={`Cover image for ${name}, shown as small tiles`} />
             </section>
           )}
 
@@ -141,6 +149,7 @@ export function Modern({ p, github }: TemplateProps) {
 
         <footer className="md-foot">
           <span>© {year()} {name}</span>
+            <MetaBits p={p} />
           <UnfoldBadge show={p.show_badge} className="md-badge" />
         </footer>
       </div>

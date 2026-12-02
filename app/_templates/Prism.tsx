@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- user images come from storage at any size; plain <img> keeps templates portable */
 import { ContactForm } from "./ContactForm";
 import { Stage } from "./Stage";
+import { CursorBubble, Magnet, MetaBits } from "./components";
 import { displayName, ed, firstName, initials, linkHost, pad, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./prism.css";
 
@@ -30,10 +31,10 @@ export function Prism({ p, github }: TemplateProps) {
             {p.location && <p className="pz-kicker" {...ed("location")}><i aria-hidden="true" />{p.location}</p>}
             <h1 {...ed(p.headline ? "headline" : "name")}>{p.headline || name}</h1>
             {p.bio && <p className="pz-lede" {...ed("bio")}>{p.bio}</p>}
-            <p className="pz-cta">
+            <Magnet className="pz-cta">
               {p.projects.length > 0 && <a className="pz-btn" href="#pz-work">See the work</a>}
               {p.resume_url && <a className="pz-btn pz-btn-ghost" href={p.resume_url} {...track("resume")}>{resumeLabel(p.resume_url)}</a>}
-            </p>
+            </Magnet>
           </div>
           <div className="pz-scene" aria-hidden="true">
             <div className="pz-rig">
@@ -59,13 +60,14 @@ export function Prism({ p, github }: TemplateProps) {
           <ul className="pz-wrap pz-skills" aria-label="Skills" {...ed("skills")}>{p.skills.map(s => <li key={s}>{s}</li>)}</ul>
         )}
 
+        <CursorBubble>
         {workGroups(p.projects).map((g, gi) => (
           <section key={g.id} id={groupAnchor("pz-work", g, gi)} className="pz-wrap pz-section" aria-labelledby={`pz-work-h-${g.id}`}>
             <h2 id={`pz-work-h-${g.id}`} className="pz-h2">{g.label}</h2>
             <div className="pz-grid">
               {g.items.map((pr, i) => (
                 <Stage key={pr.id} className={`pz-tilt${i === g.items.length - 1 && i % 2 === 0 ? " pz-wide" : ""}`} max={6}>
-                  <article className="pz-card">
+                  <article className="pz-card" data-cursor={pr.link_url ? "Visit" : "View"}>
                     <div className={`pz-cover pz-cover-${i % 3}`}>
                       {pr.image_url ? <img src={pr.image_url} alt={pr.title} loading="lazy" decoding="async" /> : <span aria-hidden="true">{pad(i + 1)}</span>}
                     </div>
@@ -94,6 +96,7 @@ export function Prism({ p, github }: TemplateProps) {
             </div>
           </section>
         ))}
+        </CursorBubble>
 
         {p.education.length > 0 && (
           <section id="pz-about" className="pz-wrap pz-section" aria-labelledby="pz-edu-h">
@@ -126,6 +129,7 @@ export function Prism({ p, github }: TemplateProps) {
 
       <footer className="pz-wrap pz-end">
         <span>© {year()} {name}</span>
+            <MetaBits p={p} />
         <UnfoldBadge show={p.show_badge} className="pz-badge" />
       </footer>
     </div>

@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { ContactForm } from "./ContactForm";
+import { MetaBits } from "./components";
 import { displayName, ed, firstName, initials, linkHost, repoMeta, resumeLabel, rootAttrs, track, UnfoldBadge, year, type TemplateProps, groupAnchor, workGroups } from "./shared";
 import "./dark.css";
 
@@ -56,6 +57,7 @@ export function Dark({ p, github }: TemplateProps) {
           <h1 className="dk-name" {...ed("name")}>{displayName(p.name)}</h1>
           {p.headline && <p className="dk-headline" {...ed("headline")}>{p.headline}</p>}
           {p.location && <p className="dk-loc" {...ed("location")}>{p.location}</p>}
+          <MetaBits p={p} className="dk-metabits" />
           <nav className="dk-nav" aria-label="Sections">
             {sections.map(s => (
               <a key={s.id} href={`#dk-${s.id}`} className={active === s.id ? "on" : undefined} aria-current={active === s.id ? "true" : undefined}>
@@ -147,6 +149,7 @@ export function Dark({ p, github }: TemplateProps) {
 
           <footer className="dk-foot">
             <span>© {year()} {displayName(p.name)}</span>
+            <MetaBits p={p} />
             <UnfoldBadge show={p.show_badge} className="dk-badge" />
           </footer>
         </main>
