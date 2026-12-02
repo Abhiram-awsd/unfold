@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 
 const Target = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("avatar") }),
+  z.object({ kind: z.literal("cover") }),
   z.object({ kind: z.literal("project"), id: z.string().min(1).max(64) }),
 ]);
 
@@ -22,7 +23,7 @@ function done(url: string | null) {
   return NextResponse.json({ url });
 }
 
-/** Upload an avatar or project image (multipart: kind, id?, file). Replaces the previous image. */
+/** Upload an avatar, cover or project image (multipart: kind, id?, file). Replaces the previous image. */
 export async function POST(req: Request) {
   const userId = await currentUserId();
   if (!userId) return error("Sign in to upload images.", 401);
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
   return done(res.value.url);
 }
 
-/** Remove an avatar or project image (JSON: { kind, id? }). */
+/** Remove an avatar, cover or project image (JSON: { kind, id? }). */
 export async function DELETE(req: Request) {
   const userId = await currentUserId();
   if (!userId) return error("Sign in to change images.", 401);

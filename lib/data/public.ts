@@ -40,9 +40,12 @@ export function cleanPublic(raw: Record<string, unknown>): PublicPortfolio {
       .filter(e => str(e.school))
       .map(e => ({ school: str(e.school), degree: strOrNull(e.degree), period: strOrNull(e.period) })),
     avatar_url: safeUrl(raw.avatar_url),
+    cover_url: safeUrl(raw.cover_url),
+    show_github: raw.show_github === true,
     theme_options: raw.theme_options && typeof raw.theme_options === "object" && !Array.isArray(raw.theme_options) ? (raw.theme_options as PublicPortfolio["theme_options"]) : {},
     contact: raw.contact === true,
     resume_url: safeUrl(raw.resume_url),
+    visits: num(raw.visits),
     projects: arr(raw.projects).map(pr => ({
       id: str(pr.id),
       kind: pr.kind === "experience" ? "experience" : "project",
@@ -69,7 +72,7 @@ export function downloadName(name: string, ext: string): string {
  * The public view of an owner's own data, with get_public_portfolio()'s privacy rules:
  * approved projects only (in order), email only if shown. Used by the demo store and the editor preview.
  */
-export function previewOf(p: Portfolio, projects: Project[]): PublicPortfolio {
+export function previewOf(p: Portfolio, projects: Project[], visits: number | null = null): PublicPortfolio {
   return cleanPublic({
     id: p.id,
     slug: p.slug,
@@ -84,9 +87,12 @@ export function previewOf(p: Portfolio, projects: Project[]): PublicPortfolio {
     links: p.links,
     education: p.education,
     avatar_url: p.avatar_url,
+    cover_url: p.cover_url,
+    show_github: p.show_github,
     theme_options: p.theme_options,
     contact: p.contact_enabled,
     resume_url: p.resume_url,
+    visits,
     projects: [...projects]
       .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
       .filter(x => x.approved)

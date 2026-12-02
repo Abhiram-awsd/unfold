@@ -20,7 +20,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       <div className="db">
         <header className="db-top">
           <div className="wrap db-top-in">
-            <Mark href="/dashboard" />
+            <Mark href="/" />
             {view && <DashNav unread={view.unread} />}
             {DEMO ? (
               <span className="db-demo" title="NEXT_PUBLIC_DEMO_MODE is on: no sign-in, data is stored in .unfold-demo.json">

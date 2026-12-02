@@ -28,7 +28,7 @@ function upgrade(d: DemoData): DemoData {
   d.views = (d.views as unknown[]).map(v => (typeof v === "string" ? { at: v, ref: null } : (v as DemoData["views"][number])));
   if (d.portfolio) {
     const stored: Partial<Portfolio> = d.portfolio;
-    d.portfolio = { avatar_url: null, theme_options: {}, contact_enabled: true, resume_url: null, links: [], education: [], ...stored } as Portfolio;
+    d.portfolio = { avatar_url: null, cover_url: null, show_github: false, theme_options: {}, contact_enabled: true, resume_url: null, links: [], education: [], ...stored } as Portfolio;
   }
   d.projects = d.projects.map((p: Partial<Project>) => ({ image_url: null, link_url: null, repo: null, stars: null, language: null, ...p }) as Project);
   return d;
@@ -179,6 +179,8 @@ export const demoStore: Store = {
           show_badge: true,
           show_email: true,
           avatar_url: null,
+          cover_url: null,
+          show_github: false,
           theme_options: {},
           contact_enabled: true,
           resume_url: null,
@@ -213,9 +215,10 @@ export const demoStore: Store = {
       if (!d.portfolio) return fail("Upload a resume first.");
       const project = target.kind === "project" ? d.projects.find(p => p.id === target.id) : null;
       if (target.kind === "project" && !project) return fail("That project no longer exists.");
-      const old = target.kind === "avatar" ? d.portfolio.avatar_url : project!.image_url;
+      const old = target.kind === "avatar" ? d.portfolio.avatar_url : target.kind === "cover" ? d.portfolio.cover_url ?? null : project!.image_url;
       const url = file ? await saveMedia(`${target.kind}-${crypto.randomUUID()}.${file.ext}`, file.bytes) : null;
       if (target.kind === "avatar") Object.assign(d.portfolio, { avatar_url: url, updated_at: now() });
+      else if (target.kind === "cover") Object.assign(d.portfolio, { cover_url: url, updated_at: now() });
       else project!.image_url = url;
       await removeMedia(old);
       return ok({ url });
@@ -244,7 +247,7 @@ export const demoStore: Store = {
     const p = d.portfolio;
     const key = site.toLowerCase();
     if (!p || !p.published || (p.slug !== key && p.custom_domain !== key)) return null;
-    return toPublic(p, d.projects);
+    return toPublic(p, d.projects, d.views.length);
   },
 
   async recordView(_portfolioId, _path, referrer) {

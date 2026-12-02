@@ -1,7 +1,8 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import { DEMO } from "@/lib/demo";
+import { SessionKeeper } from "./SessionKeeper";
 
-/** Clerk, styled to match Unfold. Used by the marketing, auth and dashboard layouts. Skipped in demo mode. */
+/** Clerk, styled to match Unfold. Used by the marketing, auth, dashboard and editor layouts. Skipped in demo mode. */
 export function ClerkShell({ children }: { children: React.ReactNode }) {
   if (DEMO) return <>{children}</>; // demo mode: no Clerk at all
   return (
@@ -20,6 +21,7 @@ export function ClerkShell({ children }: { children: React.ReactNode }) {
         },
       }}
     >
+      <SessionKeeper />
       {children}
     </ClerkProvider>
   );

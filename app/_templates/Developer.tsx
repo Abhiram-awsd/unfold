@@ -10,6 +10,6 @@ import type { TemplateProps } from "./shared";
  */
 export async function Developer({ p }: TemplateProps) {
   const user = githubUser(p.links);
-  const activity = p.id === SAMPLE_ID ? sampleActivity() : user ? await getActivity(user) : null;
+  const activity = !p.show_github ? null : p.id === SAMPLE_ID ? sampleActivity() : user ? await getActivity(user) : null;
   return <DeveloperView p={p} activity={activity} />;
 }

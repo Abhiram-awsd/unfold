@@ -73,6 +73,8 @@ export const supabaseStore: Store = {
         theme_options: portfolio.theme_options ?? {},
         contact_enabled: portfolio.contact_enabled ?? true,
         avatar_url: portfolio.avatar_url ?? null,
+        cover_url: portfolio.cover_url ?? null,
+        show_github: portfolio.show_github ?? false,
         resume_url: portfolio.resume_url ?? null,
       },
       // Rows from before migration 0004 lack the media columns.
@@ -201,11 +203,11 @@ export const supabaseStore: Store = {
 
   async setImage(userId, target, file) {
     const db = await createUserClient();
-    const { data: portfolio, error } = await db.from("portfolios").select("id, avatar_url").eq("user_id", userId).maybeSingle();
+    const { data: portfolio, error } = await db.from("portfolios").select("id, avatar_url, cover_url").eq("user_id", userId).maybeSingle();
     if (error) return fail("We couldn’t load your portfolio.", error);
     if (!portfolio) return fail("Upload a resume first.");
 
-    let old: string | null = portfolio.avatar_url;
+    let old: string | null = target.kind === "cover" ? portfolio.cover_url ?? null : portfolio.avatar_url;
     if (target.kind === "project") {
       const { data: project } = await db.from("projects").select("image_url").eq("id", target.id).eq("user_id", userId).maybeSingle();
       if (!project) return fail("That project no longer exists.");
@@ -224,6 +226,8 @@ export const supabaseStore: Store = {
     const { error: saveError } =
       target.kind === "avatar"
         ? await db.from("portfolios").update({ avatar_url: url }).eq("user_id", userId)
+        : target.kind === "cover"
+        ? await db.from("portfolios").update({ cover_url: url }).eq("user_id", userId)
         : await db.from("projects").update({ image_url: url }).eq("id", target.id).eq("user_id", userId);
     if (saveError) {
       if (uploaded) await db.storage.from(MEDIA).remove([uploaded]);

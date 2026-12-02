@@ -9,7 +9,7 @@ import "./prism.css";
  * The hero is a 3D scene: floating glass slabs that lean toward the cursor, with the person's
  * skills orbiting them on a ring. Project cards tilt and catch a moving highlight.
  */
-export function Prism({ p }: TemplateProps) {
+export function Prism({ p, github }: TemplateProps) {
   const name = displayName(p.name);
   const ring = p.skills.slice(0, 10);
   const hasContact = !!p.email || p.links.length > 0 || p.contact || !!p.resume_url;
@@ -103,6 +103,8 @@ export function Prism({ p }: TemplateProps) {
             </ul>
           </section>
         )}
+
+        {github && <section className="pz-wrap pz-section pz-gh">{github}</section>}
 
         {hasContact && (
           <section id="pz-contact" className="pz-wrap pz-section" aria-labelledby="pz-contact-h">

@@ -50,6 +50,8 @@ export type Database = {
           links: PortfolioLink[];
           education: Education[];
           avatar_url: string | null;
+          cover_url: string | null;
+          show_github: boolean;
           theme_options: StoredThemeOptions;
           contact_enabled: boolean;
           resume_url: string | null;
@@ -72,6 +74,8 @@ export type Database = {
           links?: PortfolioLink[];
           education?: Education[];
           avatar_url?: string | null;
+          cover_url?: string | null;
+          show_github?: boolean;
           theme_options?: StoredThemeOptions;
           contact_enabled?: boolean;
           resume_url?: string | null;
@@ -91,6 +95,8 @@ export type Database = {
           links?: PortfolioLink[];
           education?: Education[];
           avatar_url?: string | null;
+          cover_url?: string | null;
+          show_github?: boolean;
           theme_options?: StoredThemeOptions;
           contact_enabled?: boolean;
           resume_url?: string | null;
@@ -206,11 +212,17 @@ export type PublicPortfolio = {
   links: PortfolioLink[];
   education: Education[];
   avatar_url: string | null;
+  /** Optional wide cover image. */
+  cover_url: string | null;
+  /** Show the GitHub contribution map (from the GitHub link in links). */
+  show_github: boolean;
   theme_options: StoredThemeOptions;
   /** The contact form is switched on. */
   contact: boolean;
   /** Public copy of the latest resume, when the owner turned downloads on. */
   resume_url: string | null;
+  /** All-time page views, for templates that show a visit counter. Null in the editor preview. */
+  visits: number | null;
   projects: Array<{
     id: string;
     kind: ProjectKind;

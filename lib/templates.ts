@@ -11,7 +11,7 @@ export const TEMPLATES = [
   { id: "minimal", name: "Minimal", tier: "free", description: "Quiet, light and typographic. Lets the words do the work." },
   { id: "dark", name: "Dark", tier: "free", description: "A split layout on near-black with a silver headline." },
   { id: "interactive", name: "Interactive", tier: "free", description: "Work previews follow your cursor. Rows open into case studies." },
-  { id: "creative", name: "Creative", tier: "free", description: "Big type, bright colour blocks and sticker-like details." },
+  { id: "creative", name: "Creative", tier: "free", description: "Studio-style: a portrait with your name sliding past in huge type, big work rows and a bold closing band." },
   { id: "modern", name: "Modern", tier: "free", description: "A bento grid of cards that puts everything on one screen." },
   { id: "developer", name: "Developer", tier: "free", description: "Black and liquid chrome, with your real GitHub activity and a command menu." },
   { id: "atelier", name: "Atelier", tier: "pro", description: "Classic. Warm paper and serif type, with your work as printed plates that tilt in 3D." },
@@ -35,9 +35,12 @@ export const SAMPLE_PORTFOLIO: PublicPortfolio = {
   show_badge: true,
   ...SAMPLE_RESUME,
   avatar_url: null,
+  cover_url: null,
+  show_github: true,
   theme_options: {},
   contact: true,
   resume_url: null,
+  visits: 2481,
   projects: SAMPLE_RESUME.projects.map((p, i) => ({ id: `sample-${i + 1}`, image_url: null, link_url: null, stars: null, language: null, ...p, kind: p.kind ?? "project" })),
 };
 

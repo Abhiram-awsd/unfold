@@ -9,7 +9,7 @@ import "./mono.css";
  * The hairline cube in the hero turns slowly on its own, leans toward the cursor and
  * rotates as the page scrolls. Everything else stays still and quiet.
  */
-export function Mono({ p }: TemplateProps) {
+export function Mono({ p, github }: TemplateProps) {
   const name = displayName(p.name);
   const hasContact = !!p.email || p.links.length > 0 || p.contact;
   return (
@@ -93,6 +93,8 @@ export function Mono({ p }: TemplateProps) {
             </div>
           </section>
         )}
+
+        {github && <section className="mo-wrap mo-section mo-gh">{github}</section>}
 
         {hasContact && (
           <section id="mo-contact" className="mo-wrap mo-section" aria-labelledby="mo-contact-h">

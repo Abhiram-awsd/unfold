@@ -10,7 +10,7 @@ import "./modern.css";
  * (alternating 5/7 widths), then the experience and project cards, each group under its own heading. Odd leftovers go full width,
  * so the grid never shows holes whatever the resume contains.
  */
-export function Modern({ p }: TemplateProps) {
+export function Modern({ p, github }: TemplateProps) {
   const name = displayName(p.name);
   const hasContactCard = !!p.email || !!p.resume_url;
   let i = 0;
@@ -125,6 +125,8 @@ export function Modern({ p }: TemplateProps) {
             </article>
             )),
           ])}
+
+          {github && <section className="md-card md-gh" style={{ ...next(), gridColumn: "1 / -1" }}>{github}</section>}
 
           {p.contact && (
             <section id="contact" className="md-card md-form" style={next()} aria-labelledby="md-form-h">

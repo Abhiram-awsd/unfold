@@ -175,6 +175,13 @@ export async function setContactForm(on: boolean): Promise<ActionState> {
   return result(true, on ? "Contact form is on" : "Contact form is off");
 }
 
+export async function setGithubMap(on: boolean): Promise<ActionState> {
+  const res = await store.updatePortfolio(await userId(), { show_github: on });
+  if (!res.ok) return result(false, logged(res.error));
+  refresh();
+  return result(true, on ? "GitHub map is on" : "GitHub map is off");
+}
+
 export async function setResumeDownload(on: boolean): Promise<ActionState> {
   const res = await store.setResumeDownload(await userId(), on);
   if (!res.ok) return result(false, logged(res.error));

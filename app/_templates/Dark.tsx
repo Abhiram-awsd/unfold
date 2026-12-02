@@ -16,7 +16,7 @@ const SECTIONS = [
  * Dark: sticky identity panel on the left, scrolling content on the right.
  * The nav tracks the section in view; hovering a work card dims its siblings and lights the card under the cursor.
  */
-export function Dark({ p }: TemplateProps) {
+export function Dark({ p, github }: TemplateProps) {
   const [active, setActive] = useState<string>("about");
   const hasAbout = !!p.bio || p.skills.length > 0 || p.education.length > 0;
   const hasContact = !!p.email || p.contact || !!p.resume_url;
@@ -130,6 +130,8 @@ export function Dark({ p }: TemplateProps) {
               </ol>
             </section>
           ))}
+
+          {github && <section className="dk-section dk-gh">{github}</section>}
 
           {hasContact && (
             <section id="dk-contact" className="dk-section dk-contact" aria-labelledby="dk-contact-h">

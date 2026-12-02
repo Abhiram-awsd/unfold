@@ -1,5 +1,6 @@
 import type { PublicPortfolio } from "@/lib/supabase/types";
 import { Atelier } from "./Atelier";
+import { GitHubMap } from "./components/GitHubMap";
 import { Creative } from "./Creative";
 import { Dark } from "./Dark";
 import { Developer } from "./Developer";
@@ -14,5 +15,7 @@ const BY_ID = { minimal: Minimal, dark: Dark, interactive: Interactive, creative
 /** Renders a portfolio with its chosen template (falls back to Minimal for unknown ids). */
 export function PortfolioTemplate({ p }: { p: PublicPortfolio }) {
   const Template = BY_ID[p.theme] ?? Minimal;
-  return <Template p={p} />;
+  // Developer draws its own, richer calendar.
+  const github = p.show_github && p.theme !== "developer" ? <GitHubMap p={p} /> : null;
+  return <Template p={p} github={github} />;
 }

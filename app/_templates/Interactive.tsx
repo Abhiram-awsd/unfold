@@ -13,7 +13,7 @@ import "./interactive.css";
  *  - The contact button leans toward the cursor (magnetic), the skills scroll in a marquee.
  * Reduced motion: no springs, no marquee, no entrance.
  */
-export function Interactive({ p }: TemplateProps) {
+export function Interactive({ p, github }: TemplateProps) {
   const [open, setOpen] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -170,6 +170,8 @@ export function Interactive({ p }: TemplateProps) {
             </ul>
           </section>
         )}
+
+        {github && <section className="ix-wrap ix-gh">{github}</section>}
 
         {hasContact && (
           <section id="contact" className="ix-wrap ix-contact" aria-labelledby="ix-contact-h">

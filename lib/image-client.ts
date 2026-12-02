@@ -3,9 +3,9 @@
  * scales screenshots down and re-encodes (screenshots as WebP where the browser can, avatars as JPEG).
  * Keeps uploads small and strips metadata such as GPS location.
  */
-export type ImageKind = "avatar" | "project";
+export type ImageKind = "avatar" | "cover" | "project";
 
-const LIMIT = { avatar: 512, project: 1600 } as const;
+const LIMIT = { avatar: 512, cover: 1800, project: 1600 } as const;
 
 export class ImagePrepError extends Error {}
 
@@ -43,7 +43,7 @@ export async function prepareImage(file: File, kind: ImageKind): Promise<Blob> {
 
   const encode = (type: string, quality: number) => new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality));
   // Avatars are JPEG: they also appear in link-preview images, whose renderer can't draw WebP.
-  if (kind === "project") {
+  if (kind !== "avatar") {
     const webp = await encode("image/webp", 0.86);
     if (webp && webp.type === "image/webp") return webp;
   }

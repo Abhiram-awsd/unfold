@@ -1,0 +1,5 @@
+/* TileBanner (components/TileBanner.tsx). Theme it with --tb-accent, --tb-ground, --tb-radius and the height. */
+.tb{position:relative;overflow:hidden;border-radius:var(--tb-radius,14px);height:clamp(150px,30vw,260px);cursor:crosshair;touch-action:pan-y;
+  -webkit-tap-highlight-color:transparent}
+.tb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tb-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

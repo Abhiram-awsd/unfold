@@ -31,9 +31,14 @@ export function SubmitButton({ children, pendingLabel, className = "btn btn-silv
   );
 }
 
-/** Publish / unpublish. Publishing is a rare, happy moment, so it gets a small spark burst. */
-export function PublishButton({ published }: { published: boolean }) {
+/**
+ * Publish / unpublish. Publishing first opens a short review: how many projects are approved, and a
+ * reminder that drafts stay hidden until approved. Publishing is a happy moment, so it ends in a small spark burst.
+ */
+export function PublishButton({ published, approved, total }: { published: boolean; approved: number; total: number }) {
   const sparks = useRef<HTMLSpanElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const drafts = total - approved;
   function burst() {
     const host = sparks.current;
     if (published || !host || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -45,14 +50,39 @@ export function PublishButton({ published }: { published: boolean }) {
       s.addEventListener("animationend", () => s.remove(), { once: true });
     }
   }
+  if (published) {
+    return <SubmitButton pendingLabel="Unpublishing…" className="btn btn-ghost db-btn-sm">Unpublish</SubmitButton>;
+  }
   return (
     <span className="db-spark-host">
       <span className="db-sparks" ref={sparks} aria-hidden="true" />
-      <span onClick={burst}>
-        <SubmitButton pendingLabel={published ? "Unpublishing…" : "Publishing…"} className={published ? "btn btn-ghost db-btn-sm" : "btn btn-silver db-btn-sm"}>
-          {published ? "Unpublish" : "Publish site"}
-        </SubmitButton>
-      </span>
+      <button type="button" className="btn btn-silver db-btn-sm" onClick={() => dialog.current?.showModal()}>Publish site</button>
+      <dialog ref={dialog} className="db-dialog" aria-labelledby="pub-h" onClick={e => { if (e.target === dialog.current) dialog.current?.close(); }}>
+        <div className="db-dialog-in">
+          <h2 id="pub-h">{drafts > 0 ? "Approve your projects first" : "Ready to publish?"}</h2>
+          {total === 0 ? (
+            <p>You have no projects yet, so your site will show your details only.</p>
+          ) : drafts > 0 ? (
+            <p>
+              <b>{drafts} of {total}</b> project{total === 1 ? " is" : "s are"} still {drafts === 1 ? "a draft" : "drafts"}.
+              Drafts were written from your resume and stay hidden until you read them and switch on <b>Approved</b>.
+            </p>
+          ) : (
+            <p>All {total} project{total === 1 ? "" : "s"} are approved. Give your details one last read: anyone with the link will see them.</p>
+          )}
+          <div className="db-dialog-actions">
+            {drafts > 0 && (
+              <a className="btn btn-silver db-btn-sm" href="#projects-h" onClick={() => dialog.current?.close()}>Review drafts</a>
+            )}
+            <button type="button" className="btn btn-ghost db-btn-sm" onClick={() => dialog.current?.close()}>Cancel</button>
+            <span onClick={burst}>
+              <SubmitButton pendingLabel="Publishing…" className={drafts > 0 ? "btn btn-ghost db-btn-sm" : "btn btn-silver db-btn-sm"}>
+                {drafts > 0 ? `Publish without ${drafts === 1 ? "it" : "them"}` : "Publish"}
+              </SubmitButton>
+            </span>
+          </div>
+        </div>
+      </dialog>
     </span>
   );
 }
@@ -296,6 +326,7 @@ export function DetailsForm({ portfolio, rootDomain }: { portfolio: Portfolio; r
       </div>
 
       <ImagePicker kind="avatar" url={portfolio.avatar_url} label="Photo" hint="Square works best. Shown next to your name." />
+      <ImagePicker kind="cover" url={portfolio.cover_url ?? null} label="Cover" hint="A wide image, about 3:1. Minimal shows it as a tiled banner; without one it draws a pattern in your accent." />
 
       <div className="db-grid2">
         <label className="db-field"><span>Name</span>
@@ -371,12 +402,48 @@ export function DetailsForm({ portfolio, rootDomain }: { portfolio: Portfolio; r
 
 /* ---------- projects ---------- */
 
+/**
+ * One project. Every change saves on its own: typing after a short pause (or when the field loses focus),
+ * switches and the Experience / Project choice straight away. Only approved projects go on the site.
+ */
 export function ProjectCard({ project, first, last }: { project: Project; first: boolean; last: boolean }) {
-  const [state, action] = useActionState(saveProject, null);
+  const [submitted, action] = useActionState(saveProject, null); // Enter in a field still saves
+  const [auto, setAuto] = useState<ActionState>(null);
+  const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastSent = useRef<string>("");
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function flush() {
+    clearTimeout(timer.current);
+    const el = form.current;
+    if (!el) return;
+    const fd = new FormData(el);
+    fd.delete("dir");
+    const key = JSON.stringify([...fd.entries()].filter(([, v]) => typeof v === "string"));
+    if (key === lastSent.current) return; // nothing changed since the last save
+    if (!String(fd.get("title") ?? "").trim()) return setAuto({ ok: false, message: "Give the project a title", at: Date.now() });
+    lastSent.current = key;
+    setSaving(true);
+    const res = await saveProject(null, fd);
+    setSaving(false);
+    if (res && !res.ok) lastSent.current = "";
+    setAuto(res);
+  }
+  function schedule(e: React.FormEvent<HTMLFormElement>) {
+    const t = e.target as HTMLInputElement;
+    clearTimeout(timer.current);
+    // Switches and choices save at once; text waits until you pause.
+    if (t.type === "checkbox" || t.type === "radio") void flush();
+    else timer.current = setTimeout(flush, 900);
+  }
+  const state = !auto ? submitted : !submitted || auto.at > submitted.at ? auto : submitted;
+
   return (
     <article className="db-card db-project">
-      <form action={action} className="db-form">
+      <form ref={form} action={action} onChange={schedule} onBlur={e => { if ((e.target as HTMLElement).matches("input[type=text],input:not([type]),textarea")) void flush(); }} className="db-form">
         <input type="hidden" name="id" value={project.id} />
         <div className="db-project-head">
           <div className="db-head-left">
@@ -387,10 +454,10 @@ export function ProjectCard({ project, first, last }: { project: Project; first:
             </div>
           </div>
           <div className="db-order">
-            <button type="submit" formAction={moveProject} name="dir" value="up" className="db-icon" disabled={first} aria-label={`Move ${project.title} up`}>
+            <button type="submit" formAction={fd => { fd.set("dir", "up"); return moveProject(fd); }} className="db-icon" disabled={first} aria-label={`Move ${project.title} up`}>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10l4-4 4 4" /></svg>
             </button>
-            <button type="submit" formAction={moveProject} name="dir" value="down" className="db-icon" disabled={last} aria-label={`Move ${project.title} down`}>
+            <button type="submit" formAction={fd => { fd.set("dir", "down"); return moveProject(fd); }} className="db-icon" disabled={last} aria-label={`Move ${project.title} down`}>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6l4 4 4-4" /></svg>
             </button>
           </div>
@@ -429,7 +496,7 @@ export function ProjectCard({ project, first, last }: { project: Project; first:
             <span className="db-switch" aria-hidden="true" />
             Approved
           </label>
-          <Status state={state} />
+          {saving ? <span className="db-status"><span className="db-msg">Saving…</span></span> : <Status state={state && state.ok ? { ...state, message: "Saved" } : state} />}
           {confirming ? (
             <span className="db-confirm">
               Delete this project?
@@ -439,7 +506,6 @@ export function ProjectCard({ project, first, last }: { project: Project; first:
           ) : (
             <button type="button" className="btn btn-ghost db-btn-sm" onClick={() => setConfirming(true)}>Delete</button>
           )}
-          <SubmitButton pendingLabel="Saving…" className="btn btn-silver db-btn-sm">Save</SubmitButton>
         </div>
       </form>
     </article>

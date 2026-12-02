@@ -26,7 +26,7 @@ export default async function Admin() {
   return (
     <ClerkShell>
       <div className="db">
-        <header className="db-top"><div className="wrap db-top-in"><Mark href="/dashboard" /><span className="db-demo"><i aria-hidden="true" />Admin</span></div></header>
+        <header className="db-top"><div className="wrap db-top-in"><Mark href="/" /><span className="db-demo"><i aria-hidden="true" />Admin</span></div></header>
         <main className="wrap db-main an">
           <header className="an-head"><div><p className="db-label">Admin</p><h1>How Unfold is <em>running</em></h1></div></header>
           {!res.ok ? (

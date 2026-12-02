@@ -14,7 +14,7 @@ const TRAITS: Record<string, string[]> = {
   minimal: ["Light", "Typographic", "Calm motion"],
   dark: ["Dark", "Split layout", "Spotlight cards"],
   interactive: ["Light", "Cursor previews", "Magnetic button"],
-  creative: ["Light", "Bold colour", "Stickers"],
+  creative: ["Light", "Big type", "Studio"],
   modern: ["Light", "Bento grid", "Copy email"],
   developer: ["Dark", "GitHub activity", "Command menu"],
   atelier: ["Light", "Serif", "3D plates"],

@@ -12,7 +12,7 @@ const roman = (i: number) => ROMAN[i] ?? String(i + 1);
  * The hero is a fanned stack of plates in real 3D that leans toward the cursor; each project
  * below is a framed plate that tilts, with its sheet lifted off the mat.
  */
-export function Atelier({ p }: TemplateProps) {
+export function Atelier({ p, github }: TemplateProps) {
   const name = displayName(p.name);
   const stack = p.projects.slice(0, 3);
   const hasContact = !!p.email || p.links.length > 0 || p.contact || !!p.resume_url;
@@ -104,6 +104,8 @@ export function Atelier({ p }: TemplateProps) {
             </div>
           </section>
         )}
+
+        {github && <section className="at-wrap at-section at-gh">{github}</section>}
 
         {hasContact && (
           <section id="at-contact" className="at-wrap at-section at-contact" aria-labelledby="at-contact-h">

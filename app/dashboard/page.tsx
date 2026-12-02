@@ -65,7 +65,7 @@ export default async function Dashboard() {
           )}
           <form action={setPublished}>
             <input type="hidden" name="published" value={portfolio.published ? "false" : "true"} />
-            <PublishButton published={portfolio.published} />
+            <PublishButton published={portfolio.published} approved={approved} total={list.length} />
           </form>
         </div>
       </section>
@@ -83,7 +83,7 @@ export default async function Dashboard() {
       <div className="db-layout">
         <div className="db-side">
           <DetailsForm portfolio={portfolio} rootDomain={ROOT_DOMAIN} />
-          <OnSiteCard contact={portfolio.contact_enabled} resumeUrl={portfolio.resume_url} hasResumeFile={hasResumeFile} unread={unread} />
+          <OnSiteCard contact={portfolio.contact_enabled} resumeUrl={portfolio.resume_url} hasResumeFile={hasResumeFile} unread={unread} github={portfolio.show_github} githubUser={githubUser(portfolio.links)} />
           {portfolio.published && (
             <section className="db-card db-share" aria-labelledby="share-h">
               <div className="db-card-head">

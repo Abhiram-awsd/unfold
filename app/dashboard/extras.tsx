@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ImagePrepError, prepareImage, type ImageKind } from "@/lib/image-client";
 import type { StoredThemeOptions } from "@/lib/supabase/types";
 import { ACCENTS, FONT_PAIRS, MODES, normalizeOptions } from "@/lib/theme";
-import { findGithubRepos, importGithubRepos, setContactForm, setResumeDownload, type ActionState, type RepoList } from "./actions";
+import { findGithubRepos, importGithubRepos, setContactForm, setGithubMap, setResumeDownload, type ActionState, type RepoList } from "./actions";
 
 function Spin() {
   return <span className="db-spin" aria-hidden="true" />;
@@ -204,7 +204,7 @@ function Toggle({ label, hint, on, disabled, onChange }: { label: string; hint: 
   );
 }
 
-export function OnSiteCard({ contact, resumeUrl, hasResumeFile, unread }: { contact: boolean; resumeUrl: string | null; hasResumeFile: boolean; unread: number }) {
+export function OnSiteCard({ contact, resumeUrl, hasResumeFile, unread, github, githubUser }: { contact: boolean; resumeUrl: string | null; hasResumeFile: boolean; unread: number; github: boolean; githubUser: string | null }) {
   return (
     <section className="db-card db-onsite" aria-labelledby="onsite-h">
       <div className="db-card-head">
@@ -225,6 +225,14 @@ export function OnSiteCard({ contact, resumeUrl, hasResumeFile, unread }: { cont
         disabled={!hasResumeFile && !resumeUrl}
         onChange={setResumeDownload}
         hint={hasResumeFile || resumeUrl ? "Shares your latest uploaded file. It may include your phone number and address." : "Upload your resume file to turn this on."}
+      />
+      <Toggle
+        key={`g-${github}`}
+        label="GitHub contribution map"
+        on={github && !!githubUser}
+        disabled={!githubUser}
+        onChange={setGithubMap}
+        hint={githubUser ? `Your public activity from github.com/${githubUser}, in every template.` : "Add your GitHub profile to Links in Details to turn this on."}
       />
     </section>
   );

@@ -2,7 +2,8 @@ import type { PublicPortfolio } from "@/lib/supabase/types";
 import { ROOT_DOMAIN } from "@/lib/site";
 import { themeAttrs } from "@/lib/theme";
 
-export type TemplateProps = { p: PublicPortfolio };
+/** `github`: the GitHub contribution map, rendered on the server (null when off). Templates place it. */
+export type TemplateProps = { p: PublicPortfolio; github?: React.ReactNode };
 export type Project = PublicPortfolio["projects"][number];
 
 export function initials(name: string): string {

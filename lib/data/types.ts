@@ -36,6 +36,7 @@ export type PortfolioEdit = {
   theme: Theme;
   theme_options: StoredThemeOptions;
   contact_enabled: boolean;
+  show_github: boolean;
 };
 
 export type ProjectEdit = Pick<Project, "kind" | "title" | "organization" | "period" | "summary" | "story" | "approved" | "link_url">;
@@ -47,7 +48,7 @@ export type ResumeImport = { file: Buffer; ext: ResumeExt; fileName: string; par
 
 export type ImageExt = "png" | "jpg" | "webp" | "gif";
 export type ImageFile = { bytes: Buffer; ext: ImageExt; type: string };
-export type ImageTarget = { kind: "avatar" } | { kind: "project"; id: string };
+export type ImageTarget = { kind: "avatar" } | { kind: "cover" } | { kind: "project"; id: string };
 
 export type ContactMessage = { name: string; email: string; message: string };
 
@@ -71,7 +72,7 @@ export interface Store {
   moveProject(userId: string, id: string, dir: -1 | 1): Promise<Result<null>>;
   addProjects(userId: string, drafts: ProjectDraft[]): Promise<Result<{ added: number }>>;
   importResume(userId: string, input: ResumeImport): Promise<Result<{ added: number }>>;
-  /** Saves (or with null, removes) the avatar or a project image; returns the new public URL. */
+  /** Saves (or with null, removes) the avatar, the cover or a project image; returns the new public URL. */
   setImage(userId: string, target: ImageTarget, file: ImageFile | null): Promise<Result<{ url: string | null }>>;
   /** Publishes (or removes) a downloadable copy of the latest uploaded resume. */
   setResumeDownload(userId: string, on: boolean): Promise<Result<{ url: string | null }>>;
